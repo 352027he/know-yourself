@@ -541,6 +541,13 @@ select:focus{outline:none;border-color:rgba(63,200,255,.6)}
 }
 .sfx-btn{right:62px;font-size:15px}
 .sfx-btn.off{opacity:.42}
+.bgm-btn{right:110px;font-size:17px}
+.bgm-btn.off{opacity:.42}
+.bgm-btn.hint{animation:bgmHint 2.6s ease-in-out 2}
+@keyframes bgmHint{
+  0%,100%{box-shadow:0 0 0 0 rgba(232,196,138,0)}
+  50%{box-shadow:0 0 0 6px rgba(232,196,138,.22)}
+}
 .theme-btn:active{transform:scale(.9)}
 [data-theme="light"] .theme-btn{background:rgba(255,255,255,.78);color:#2a2f3d}
 
@@ -782,6 +789,7 @@ select:focus{outline:none;border-color:rgba(63,200,255,.6)}
 
 <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" aria-label="切换深浅色">☾</button>
 <button class="theme-btn sfx-btn" id="sfxBtn" onclick="toggleSfx()" aria-label="音效与震动开关">🔔</button>
+<button class="theme-btn bgm-btn" id="bgmBtn" onclick="toggleBgm()" aria-label="背景轻音乐开关">♪</button>
 
 <div class="wrap">
 
@@ -1248,6 +1256,111 @@ document.addEventListener('click', function(e){
   if (e.target.closest('.cardback')){ sfxPick(); return; }
   if (e.target.closest('.btn,.opt,.spread,.theme-btn,.posterbtn,.pick-card')) sfxTap();
 }, true);
+/* ===== 背景轻音乐（Web Audio 实时合成，零文件体积）===== */
+let _bgmOn=false,_bgmCtx=null,_bgmMaster=null,_bgmTimer=null,_bgmStep=0;
+const _PROG=[
+  [220.00,261.63,329.63,440.00],   // Am
+  [174.61,220.00,261.63,349.23],   // F
+  [196.00,246.94,293.66,392.00],   // G
+  [261.63,329.63,392.00,523.25]    // C
+];
+function _bgmInit(){
+  if(_bgmCtx) return;
+  const AC=window.AudioContext||window.webkitAudioContext;
+  _bgmCtx=new AC();
+  _bgmMaster=_bgmCtx.createGain(); _bgmMaster.gain.value=0.0001;
+  // 混响（合成脉冲响应）
+  const conv=_bgmCtx.createConvolver();
+  const sr=_bgmCtx.sampleRate, len=Math.floor(sr*2.4);
+  const buf=_bgmCtx.createBuffer(2,len,sr);
+  for(let ch=0;ch<2;ch++){
+    const d=buf.getChannelData(ch);
+    for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.8)*0.5;
+  }
+  conv.buffer=buf;
+  const wet=_bgmCtx.createGain(); wet.gain.value=0.45;
+  _bgmMaster.connect(_bgmCtx.destination);
+  _bgmMaster.connect(conv); conv.connect(wet); wet.connect(_bgmCtx.destination);
+}
+function _bgmNote(freq,when,dur,vol){
+  const o=_bgmCtx.createOscillator(), g=_bgmCtx.createGain();
+  o.type='triangle'; o.frequency.value=freq;
+  g.gain.setValueAtTime(0.0001,when);
+  g.gain.linearRampToValueAtTime(vol,when+0.014);
+  g.gain.exponentialRampToValueAtTime(0.0001,when+dur);
+  o.connect(g); g.connect(_bgmMaster);
+  o.start(when); o.stop(when+dur+0.06);
+}
+function _bgmPad(freq,when,dur,vol){
+  const o=_bgmCtx.createOscillator(), g=_bgmCtx.createGain(), f=_bgmCtx.createBiquadFilter();
+  o.type='sine'; o.frequency.value=freq;
+  f.type='lowpass'; f.frequency.value=850;
+  g.gain.setValueAtTime(0.0001,when);
+  g.gain.linearRampToValueAtTime(vol,when+dur*0.4);
+  g.gain.linearRampToValueAtTime(0.0001,when+dur);
+  o.connect(f); f.connect(g); g.connect(_bgmMaster);
+  o.start(when); o.stop(when+dur+0.1);
+}
+function _bgmBar(){
+  if(!_bgmCtx||!_bgmOn) return;
+  const t=_bgmCtx.currentTime+0.12;
+  const ch=_PROG[_bgmStep%_PROG.length]; _bgmStep++;
+  _bgmPad(ch[0]/2, t, 5.6, 0.07);
+  _bgmPad(ch[2], t, 5.6, 0.028);
+  const seq=[0,1,2,3,2,1,2,3];
+  seq.forEach(function(idx,i){
+    const f=ch[idx]*(i%4===3?2:1);
+    _bgmNote(f, t+i*0.62, 1.9, 0.05+Math.random()*0.018);
+  });
+}
+function _bgmStart(){
+  _bgmInit();
+  if(_bgmCtx.state==='suspended') _bgmCtx.resume();
+  const n=_bgmCtx.currentTime;
+  _bgmMaster.gain.cancelScheduledValues(n);
+  _bgmMaster.gain.setValueAtTime(Math.max(_bgmMaster.gain.value,0.0001),n);
+  _bgmMaster.gain.linearRampToValueAtTime(0.125,n+3.5);
+  _bgmBar();
+  _bgmTimer=setInterval(_bgmBar,4960);
+}
+function _bgmStop(){
+  if(_bgmTimer){clearInterval(_bgmTimer);_bgmTimer=null;}
+  if(_bgmMaster&&_bgmCtx){
+    const n=_bgmCtx.currentTime;
+    _bgmMaster.gain.cancelScheduledValues(n);
+    _bgmMaster.gain.setValueAtTime(Math.max(_bgmMaster.gain.value,0.0001),n);
+    _bgmMaster.gain.linearRampToValueAtTime(0.0001,n+1.2);
+  }
+}
+function toggleBgm(){
+  _bgmOn=!_bgmOn;
+  if(_bgmOn) _bgmStart(); else _bgmStop();
+  try{localStorage.setItem('bgm',_bgmOn?'1':'0');}catch(e){}
+  const b=$('bgmBtn');
+  if(b){ b.classList.toggle('off',!_bgmOn); b.classList.remove('hint'); }
+  if(_bgmOn) sfxTap();
+}
+(function(){
+  const b=document.getElementById('bgmBtn');
+  if(!b) return;
+  let saved='0'; try{saved=localStorage.getItem('bgm')||'0';}catch(e){}
+  if(saved==='1'){
+    // 上次开着：显示为开，并在首次手势时恢复（浏览器不允许自动播放）
+    _bgmOn=true;
+    b.classList.remove('off');
+    const resume=function(){
+      document.removeEventListener('click',resume,true);
+      document.removeEventListener('touchstart',resume,true);
+      if(_bgmOn && !_bgmTimer) _bgmStart();
+    };
+    document.addEventListener('click',resume,true);
+    document.addEventListener('touchstart',resume,true);
+  }else{
+    b.classList.add('off');
+    setTimeout(function(){ b.classList.add('hint'); }, 2600);
+  }
+})();
+
 /* 初始化按钮状态 */
 (function(){
   const b = document.getElementById('sfxBtn');
