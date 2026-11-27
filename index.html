@@ -622,6 +622,37 @@ select:focus{outline:none;border-color:rgba(63,200,255,.6)}
 /* 安全区 */
 .wrap{padding-bottom:calc(48px + env(safe-area-inset-bottom))}
 
+
+/* 第9题即时提示 */
+.pa{position:fixed;inset:0;z-index:130;display:none;place-items:center;padding:22px;
+  background:rgba(6,8,16,.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.pa.on{display:grid}
+.pa-box{max-width:430px;width:100%;max-height:86vh;overflow-y:auto;border-radius:20px;padding:26px 22px 20px;
+  border:1px solid rgba(255,130,120,.45);background:linear-gradient(168deg,#20141c,#131020);
+  box-shadow:0 30px 80px -20px rgba(0,0,0,.9);animation:paIn .3s ease}
+@keyframes paIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+.pa-ic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:19px;font-weight:800;
+  color:#ffd0c8;background:rgba(255,120,110,.2);border:1px solid rgba(255,120,110,.55);margin-bottom:14px}
+.pa-box h3{font-size:19px;color:#fff;letter-spacing:.02em}
+.pa-box p{font-size:13.5px;line-height:1.85;color:#ddd6e0;margin-top:11px}
+.pa-box p b{color:#fff}
+.pa-tip{color:#c9c0d0 !important;border-left:2px solid rgba(255,130,120,.5);padding-left:12px;margin-top:14px !important}
+.pa-box .btn{margin-top:16px}
+.pa-link{display:block;text-align:center;text-decoration:none;margin-top:9px}
+
+/* 交界日醒目块 */
+.edge{margin-top:14px;border:1px solid rgba(255,180,90,.4);border-radius:14px;
+  background:linear-gradient(160deg,rgba(255,170,70,.12),rgba(255,120,90,.05));
+  padding:13px 15px;font-size:12.5px;line-height:1.85;color:#e8dcc8;position:relative;padding-left:15px}
+.edge::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:3px;
+  background:linear-gradient(180deg,#ffc46a,#ff8a5c)}
+.edge b{color:#ffd9a3}
+[data-theme="light"] .edge{color:#4a3a22}
+[data-theme="light"] .edge b{color:#8a4a00}
+
+/* 百分比说明 */
+.dnote{margin-top:12px;font-size:11.5px;line-height:1.8;color:var(--dim)}
+
 </style>
 </head>
 <body>
@@ -715,7 +746,7 @@ select:focus{outline:none;border-color:rgba(63,200,255,.6)}
     <div class="entry" onclick="go('s-intro')">
       <div class="ic">◈</div>
       <div class="n">16 型人格 · MBTI <span class="tag tag-mid">流行测验</span></div>
-      <div class="s">38 道题 · 四个维度 · 约 6 分钟</div>
+      <div class="s">56 道题 · 四个维度 · 约 9 分钟</div>
       <div class="go">›</div>
     </div>
     <div class="entry t2" onclick="go('s-tarot')">
@@ -746,7 +777,7 @@ select:focus{outline:none;border-color:rgba(63,200,255,.6)}
   <div class="nav"><button onclick="go('s-home')">← 返回</button><div class="sp"></div><div class="ttl">16 型人格</div></div>
   <div class="nature"><span class="tag tag-mid">流行心理测验</span> 不是医学诊断，也不适合用来筛选或给他人贴标签</div>
   <h1>你是十六型人格里的<br><em>哪一种？</em></h1>
-  <p class="lead">38 道题，约 6 分钟。测的是你在四个维度上的<b>偏好</b>——不是能力，也不是标签。</p>
+  <p class="lead">56 道题，约 9 分钟。每个维度 12 题正反交替提问，测的是你在四个维度上的<b>偏好</b>——不是能力，也不是标签。</p>
 
   <div class="grid">
     <div class="dim"><div class="k">E / I</div><div><div class="t">能量来源</div><div class="d">与外界互动充电，还是独处内省充电</div></div></div>
@@ -755,7 +786,7 @@ select:focus{outline:none;border-color:rgba(63,200,255,.6)}
     <div class="dim"><div class="k">J / P</div><div><div class="t">生活方式</div><div class="d">倾向计划与结论，还是开放与灵活应变</div></div></div>
   </div>
 
-  <div class="meta"><div><b>38</b> 题</div><div><b>5</b> 级程度选择</div><div><b>4</b> 维度独立计分</div></div>
+  <div class="meta"><div><b>56</b> 题</div><div><b>5</b> 级程度选择</div><div><b>4</b> 维度独立计分</div></div>
   <div style="margin-top:24px"><button class="btn" onclick="startQuiz()">开始测试</button></div>
   <div class="note">
     题目采用五级程度评分（而非「是/否」二选一），并用具体行为描述代替「我是个有创造力的人」这类自我评价，目的是减少做题时心情与自我期待对结果的影响。
@@ -767,7 +798,7 @@ select:focus{outline:none;border-color:rgba(63,200,255,.6)}
   <div class="topbar"><button class="exit" onclick="exitQuiz()">✕ 退出</button><div class="sp"></div><div class="ttl">16 型人格</div></div>
   <div class="bar">
     <div class="track"><div class="fill" id="fill"></div></div>
-    <div class="row"><span>第 <b id="cur">1</b> / <span id="total">38</span> 题</span><span id="pct">0%</span></div>
+    <div class="row"><span>第 <b id="cur">1</b> / <span id="total">56</span> 题</span><span id="pct">0%</span></div>
   </div>
   <div class="q">
     <div class="idx" id="dimTag">能量来源</div>
@@ -790,7 +821,10 @@ select:focus{outline:none;border-color:rgba(63,200,255,.6)}
     <div class="mid" id="rWarn" style="display:none;text-align:left"></div>
   </div>
 
-  <div class="sec"><h2>四维度偏好</h2><div id="rDims"></div></div>
+  <div class="sec"><h2>四维度偏好</h2><div id="rDims"></div>
+    <div class="dnote">百分比是你在该维度上<b>作答倾向的汇总</b>，不是「人格的百分比」，也不代表准确度。接近 50% 说明你在这两端之间比较灵活，不必硬归到一边。</div>
+  </div>
+  <div id="rConsist"></div>
   <div class="sec"><h2>类型画像</h2><div class="list" id="rTraits"></div></div>
   <div class="sec"><h2>优势</h2><div class="list" id="rStrong"></div></div>
   <div class="sec"><h2>容易踩的坑</h2><div class="list" id="rBlind"></div></div>
@@ -874,6 +908,7 @@ select:focus{outline:none;border-color:rgba(63,200,255,.6)}
       <div class="zname" id="zName">白羊座</div>
       <div class="zen" id="zEn">ARIES</div>
       <div class="zdate" id="zDate">3月21日 – 4月19日</div>
+      <div class="edge" id="zEdge" style="display:none"></div>
       <div class="chips" id="zChips"></div>
       <div class="kw" id="zKw"></div>
     </div>
@@ -886,7 +921,6 @@ select:focus{outline:none;border-color:rgba(63,200,255,.6)}
     <div class="sec">
       <button class="btn" onclick="copyZodiac()">复制我的星座结果</button>
     </div>
-    <div class="mid" id="zEdge" style="display:none"></div>
   </div>
 
   <div class="disc">
@@ -1037,6 +1071,22 @@ select:focus{outline:none;border-color:rgba(63,200,255,.6)}
   </div>
 </div>
 <div class="toast" id="toast"></div>
+
+
+<div class="pa" id="psyAlert">
+  <div class="pa-box">
+    <div class="pa-ic">!</div>
+    <h3>先停一下，这一题很重要</h3>
+    <p>你在第 9 题选了「<b id="psyAlertFreq"></b>」。<br>
+    这一项不需要等到「更严重」才值得重视，也不取决于你的总分是多少。</p>
+    <p class="pa-tip">
+      如果只是偶尔想到，但你还能照顾好自己 —— 记下 <b>12356</b>（全国 24 小时心理援助热线，免费、匿名），需要的时候再打，不用等到撑不住。<br><br>
+      如果你已经有具体的打算，或手边有会伤害自己的东西 —— 请先把它交给别人保管，然后拨打 <b>120</b> 或 <b>110</b>，并联系一个你信得过的人，让对方陪着你。
+    </p>
+    <button class="btn" onclick="psyAlertClose()">我现在还好，继续答题</button>
+    <a class="btn ghost pa-link" href="tel:12356">拨打 12356</a>
+  </div>
+</div>
 
 <script>
 /* =========================================================
@@ -1234,7 +1284,11 @@ const BANK = {
     {t:'我常常是在和人交流的过程中，把想法慢慢想清楚的。', s:1},
     {t:'我的想法和感受更多在内心展开，不轻易外露。', s:-1},
     {t:'周末我更愿意约人一起出门，而不是一个人待着。', s:1},
-    {t:'突然的电话或来访，会让我有一点被打扰的感觉。', s:-1}
+    {t:'突然的电话或来访，会让我有一点被打扰的感觉。', s:-1},
+    {t:'在一群人中，我通常是主动开口打破沉默的那个。', s:1},
+    {t:'开会或上课时，我习惯先听完所有人的发言，再决定自己说什么。', s:-1},
+    {t:'比起一个人埋头做，我更愿意和人一起推进，效率也更高。', s:1},
+    {t:'连续几天的社交安排会让我消耗，我需要空出一段独处时间。', s:-1}
   ],
   SN: [
     {t:'描述一件事时，我习惯先讲清楚具体细节和事实。', s:1},
@@ -1244,7 +1298,11 @@ const BANK = {
     {t:'学新东西时，我需要清晰的步骤和具体示例。', s:1},
     {t:'我喜欢先弄懂整体框架，再回头补细节。', s:-1},
     {t:'我注意到的是眼前实际发生了什么，而不是它可能意味着什么。', s:1},
-    {t:'我容易被新概念、隐喻和抽象的想法吸引。', s:-1}
+    {t:'我容易被新概念、隐喻和抽象的想法吸引。', s:-1},
+    {t:'别人描述一个方案时，我最先关心的是它具体怎么执行。', s:1},
+    {t:'我常常在事情还没发生前，就想象出好几种可能的发展方向。', s:-1},
+    {t:'比起理论上的完美，我更看重这个方法在现实中是否管用。', s:1},
+    {t:'我喜欢琢磨事物背后的规律，哪怕它暂时没什么实际用处。', s:-1}
   ],
   TF: [
     {t:'做决定时，我优先考虑哪个方案更合理、更站得住脚。', s:1},
@@ -1254,7 +1312,11 @@ const BANK = {
     {t:'我认为公平就是对所有人用同一套标准。', s:1},
     {t:'评价一件事时，我很难忽略它对具体的人造成的影响。', s:-1},
     {t:'争论时我更在意结论是否正确，而不是气氛是否融洽。', s:1},
-    {t:'我常常能比较敏锐地察觉到别人的情绪变化。', s:-1}
+    {t:'我常常能比较敏锐地察觉到别人的情绪变化。', s:-1},
+    {t:'如果有人提出的观点逻辑站不住，即使他是我朋友，我也会直接指出来。', s:1},
+    {t:'做重要决定时，我会先想这件事会不会让身边的人难过。', s:-1},
+    {t:'我更容易被有力的论证说服，而不是被真诚的态度说服。', s:1},
+    {t:'别人语气里的一点变化，我往往能立刻察觉。', s:-1}
   ],
   JP: [
     {t:'出门前我习惯把行程安排好，不喜欢临时变动。', s:1},
@@ -1264,7 +1326,11 @@ const BANK = {
     {t:'事情有明确结论时我才踏实，悬而未决会让我不安。', s:1},
     {t:'我倾向于多保留几种选择，不急着定下来。', s:-1},
     {t:'做事之前，我通常先把步骤定好再动手。', s:1},
-    {t:'计划被打乱时，我往往能很快找到新的安排。', s:-1}
+    {t:'计划被打乱时，我往往能很快找到新的安排。', s:-1},
+    {t:'我习惯把大任务拆成小步骤，按计划一个个完成。', s:1},
+    {t:'比起提前定好，我更喜欢到时候看情况再决定。', s:-1},
+    {t:'东西用完我会放回固定位置，乱了我心里不舒服。', s:1},
+    {t:'面对突然空出来的一段时间，我会觉得自由，而不是不知所措。', s:-1}
   ]
 };
 const AT = [
@@ -1273,10 +1339,12 @@ const AT = [
   {t:'别人的负面评价会在我心里停留很久。', s:-1},
   {t:'大多数时候，我对自己的判断比较有把握。', s:1},
   {t:'我常反复回想自己说过的话是否得体。', s:-1},
-  {t:'面对压力时，我通常能保持情绪稳定。', s:1}
+  {t:'面对压力时，我通常能保持情绪稳定。', s:1},
+  {t:'即使事情没做到理想，我也能接受自己已经尽力了。', s:1},
+  {t:'我常常拿自己和别人比较，然后觉得自己不够好。', s:-1}
 ];
 const QUESTIONS = [];
-for (let i = 0; i < 8; i++){
+for (let i = 0; i < 12; i++){
   ['EI','SN','TF','JP'].forEach(k => QUESTIONS.push({d:k, t:BANK[k][i].t, s:BANK[k][i].s}));
 }
 AT.forEach(q => QUESTIONS.push({d:'AT', t:q.t, s:q.s}));
@@ -1508,6 +1576,35 @@ function finish(){
     : '你对自己要求较高，容易反复检查与自省，情绪起伏更明显，但也因此更敏感、更愿意改进。';
   $('rAT').innerHTML = '<b>' + atName + ' · ' + atPct + '%</b><br>' + atDesc +
     '<br><br><span style="color:#8b93a7;font-size:12px">该维度为 16Personalities 扩展，不属于原始 MBTI 四维框架。</span>';
+
+  // 作答一致性：同维度内正向题与反向题应给出相反方向的选择
+  (function(){
+    let pairs = 0, agree = 0;
+    ['EI','SN','TF','JP'].forEach(k => {
+      const idxs = [];
+      QUESTIONS.forEach((q, i) => { if (q.d === k) idxs.push(i); });
+      const pos = idxs.filter(i => QUESTIONS[i].s > 0);
+      const neg = idxs.filter(i => QUESTIONS[i].s < 0);
+      pos.forEach(i => neg.forEach(j => {
+        const a = answers[i], b = answers[j];
+        if (a == null || b == null || a === 0 || b === 0) return;
+        pairs++;
+        if (Math.sign(a) !== Math.sign(b)) agree++;
+      }));
+    });
+    const box = $('rConsist');
+    if (!box) return;
+    if (!pairs){ box.innerHTML = ''; return; }
+    const c = Math.round(agree / pairs * 100);
+    let txt;
+    if (c >= 82) txt = '你的回答内部一致性良好，说明你对这些描述有比较稳定的判断，结果可信度较高。';
+    else if (c >= 62) txt = '一致性中等。有部分题目上你的倾向不太统一，可能是这些特质你确实处在中间地带，也可能是作答偏快。结果可作参考。';
+    else txt = '一致性偏低。同维度里的正向题和反向题给出了相互矛盾的回答，常见原因是作答太快、或不同情境下表现差异很大。建议放慢速度重测一次。';
+    box.innerHTML = '<div class="sec"><h2>作答一致性</h2>' +
+      '<div class="kv"><div style="display:flex;align-items:baseline;gap:10px;margin-bottom:8px">' +
+      '<b style="font-size:26px;background:linear-gradient(100deg,#7c5cff,#3fc8ff);-webkit-background-clip:text;background-clip:text;color:transparent">' + c + '%</b>' +
+      '<span style="font-size:12px;color:var(--dim)">同维度正反向题的一致比例</span></div>' + txt + '</div></div>';
+  })();
 
   window.__result = {code, nick:t.nick, dims, pctAT, atName};
   go('s-result');
@@ -1896,7 +1993,7 @@ function readZodiac(){
   const near = [s - 1, s, s + 1, e - 1, e, e + 1].includes(v);
   $('zEdge').style.display = near ? 'block' : 'none';
   if (near){
-    $('zEdge').textContent = '你出生在星座交界日附近。太阳每年进入该星座的具体时刻不同（可能相差一天），日期表只能给出近似判断，建议用专业星盘按出生时间与地点确认。';
+    $('zEdge').innerHTML = '<b>临近星座交界日（±1 天）</b><br>你的生日距「' + z.name + '」的起始或结束日期只差 1 天以内。太阳每年进入每个星座的<b>具体时刻</b>都不同，可能落在前后一天，所以日期表只能给出近似判断。想确认的话，需要用出生时刻 + 出生地点排一张完整星盘。';
   }
 
   $('zResult').style.display = 'block';
@@ -1976,10 +2073,26 @@ function renderPsy(){
 }
 function pickPsy(v){
   psyAns[psyIdx] = v; renderPsy(); savePsy();
+  const needAlert = (psyIdx === 8 && v > 0);
   setTimeout(() => {
-    if (psyIdx < PSY_ITEMS.length - 1){ psyIdx++; renderPsy(); }
-    else { finishPsy(); }
-  }, 170);
+    if (needAlert && typeof psyAlert === 'function'){ psyAlert(v); return; }
+    nextPsy();
+  }, 200);
+}
+function nextPsy(){
+  if (psyIdx < PSY_ITEMS.length - 1){ psyIdx++; renderPsy(); }
+  else { finishPsy(); }
+}
+function psyAlert(v){
+  const el = $('psyAlert');
+  if (!el){ nextPsy(); return; }
+  const f = $('psyAlertFreq');
+  if (f) f.textContent = PSY_OPTS[v];
+  el.classList.add('on');
+}
+function psyAlertClose(){
+  $('psyAlert').classList.remove('on');
+  nextPsy();
 }
 function prevPsy(){ if (psyIdx > 0){ psyIdx--; renderPsy(); } }
 
@@ -2175,7 +2288,10 @@ function copyTarot(){
 }
 function copyPsy(){
   const g = id => { const n = $(id); return n ? n.innerText.trim() : ''; };
-  const risk = ($('psyRisk').style.display !== 'none') ? g('psyRisk') + '\n\n' : '';
+  const risk = ($('psyRisk').style.display !== 'none')
+    ? '【需要优先关注】第 9 题（自伤相关念头）得分大于 0。这一项不看总分高低，都值得被认真对待。\n' +
+      '可以告诉一个信得过的人，或拨打 12356（全国 24 小时心理援助热线，免费匿名）；如果有具体打算或已伤害自己，请拨 120 / 110。\n\n'
+    : '';
   copyText(risk +
     'PHQ-9 抑郁：' + g('pScore') + '（' + g('pLvl') + '）\n' +
     'GAD-7 焦虑：' + g('aScore') + '（' + g('aLvl') + '）\n\n' +
