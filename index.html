@@ -1106,7 +1106,16 @@ select:focus{outline:none;border-color:rgba(63,200,255,.6)}
   </div>
 
   <div class="meta"><div><b>16</b> 题</div><div><b>4</b> 级频率选择</div><div>回顾<b>最近两周</b></div></div>
-  <div style="margin-top:24px"><button class="btn" onclick="startPsy()">开始自评</button></div>
+  <div style="margin-top:24px"><button class="btn" onclick="startPsy(false,'phq')">开始自评</button></div>
+
+  <div class="sec" style="margin-top:34px">
+    <h2>另一种测法 · DASS-21</h2>
+    <div class="kv">
+      PHQ-9 与 GAD-7 只覆盖抑郁和焦虑。如果你更想看清<b>压力</b>这一块（比如容易烦躁、难以放松、精力被抽干），可以做 DASS-21——同样是国际通用量表，多一个压力维度，21 题。
+    </div>
+    <div class="dim"><div class="k">DASS-21</div><div><div class="t">抑郁 · 焦虑 · 压力 三维度 · 21 题</div><div class="d">Lovibond 等编制，公开量表，中文版广泛使用；回顾最近一周</div></div></div>
+    <div style="margin-top:18px"><button class="btn ghost" onclick="startPsy(true,'dass')">做 DASS-21</button></div>
+  </div>
 
   <div class="note">
     请按最近两周的真实情况作答，不要按「我希望自己是什么样」来选。结果只保存在你的手机本地，不会上传。
@@ -1125,7 +1134,7 @@ select:focus{outline:none;border-color:rgba(63,200,255,.6)}
   <div class="topbar"><button class="exit" onclick="exitPsy()">✕ 退出</button><div class="sp"></div><div class="ttl">心理健康自评</div></div>
   <div class="bar">
     <div class="track"><div class="fill" id="psyFill"></div></div>
-    <div class="row"><span>第 <b id="psyCur">1</b> / 16 题</span><span id="psyPct">0%</span></div>
+    <div class="row"><span id="psyProg">第 <b id="psyCur">1</b> / 16 题</span><span id="psyPct">0%</span></div>
   </div>
   <div class="q">
     <div class="idx" id="psyTag">抑郁自评 · 过去两周</div>
@@ -1141,7 +1150,7 @@ select:focus{outline:none;border-color:rgba(63,200,255,.6)}
 
   <div id="psyRisk" class="risk" style="display:none"></div>
 
-  <div class="score">
+  <div class="score" id="phqScore">
     <div class="box">
       <div class="lab">PHQ-9 抑郁</div>
       <div class="num" id="pScore">0<small>/27</small></div>
@@ -1151,6 +1160,24 @@ select:focus{outline:none;border-color:rgba(63,200,255,.6)}
       <div class="lab">GAD-7 焦虑</div>
       <div class="num" id="aScore">0<small>/21</small></div>
       <div class="lvl" id="aLvl">—</div>
+    </div>
+  </div>
+
+  <div class="score" id="dassScore" style="display:none">
+    <div class="box">
+      <div class="lab">DASS · 抑郁</div>
+      <div class="num" id="dScore">0<small>/42</small></div>
+      <div class="lvl" id="dLvl">—</div>
+    </div>
+    <div class="box">
+      <div class="lab">DASS · 焦虑</div>
+      <div class="num" id="dasScore">0<small>/42</small></div>
+      <div class="lvl" id="dasLvl">—</div>
+    </div>
+    <div class="box">
+      <div class="lab">DASS · 压力</div>
+      <div class="num" id="sScore">0<small>/42</small></div>
+      <div class="lvl" id="sLvl">—</div>
     </div>
   </div>
 
@@ -1171,11 +1198,11 @@ select:focus{outline:none;border-color:rgba(63,200,255,.6)}
   <div class="sec">
     <div class="share-hint" style="margin-bottom:10px">心理自评不提供海报分享，<b>避免分数被截图断章取义</b>。需要转述时用文字，并带上说明。</div>
     <button class="btn" onclick="copyPsy()">复制我的自评结果</button>
-    <button class="btn ghost" onclick="startPsy(true)">重新自评</button>
+    <button class="btn ghost" onclick="startPsy(true, psyMode)">重新自评</button>
     <button class="btn ghost" onclick="go('s-home')">回到首页</button>
   </div>
 
-  <div class="disc">
+  <div class="disc" id="psyDisc">
     <b>关于这份结果</b><br>
     · PHQ-9 与 GAD-7 是筛查工具，<b>不能作为诊断依据</b>。分数偏高不等于患病，分数偏低也不排除问题。<br>
     · 两个量表问的都是<b>最近两周</b>的情况。感冒、熬夜、贫血、甲状腺功能异常、药物副作用都可能造成类似表现。<br>
@@ -2448,7 +2475,7 @@ function readZodiac(){
    心理健康自评：PHQ-9（9 题）+ GAD-7（7 题）
    计分：0 完全没有 / 1 有几天 / 2 一半以上时间 / 3 几乎每天
    ========================================================= */
-const PSY_ITEMS = [
+const PHQ_ITEMS = [
   {g:'d', t:'做事时提不起劲或没有兴趣'},
   {g:'d', t:'感到心情低落、沮丧或绝望'},
   {g:'d', t:'入睡困难、睡不安稳，或睡眠过多'},
@@ -2466,11 +2493,48 @@ const PSY_ITEMS = [
   {g:'a', t:'变得容易烦恼或急躁'},
   {g:'a', t:'感到似乎将有可怕的事情发生而害怕'}
 ];
-const PSY_OPTS = ['完全没有','有几天','一半以上的时间','几乎每天'];
+const PSY_OPTS_PHQ = ['完全没有','有几天','一半以上的时间','几乎每天'];
+const PSY_OPTS_DASS = ['不符合','有时符合','常常符合','总是符合'];
+
+/* DASS-21：抑郁(d)/焦虑(a)/压力(s) 各 7 题，原量表顺序 */
+const DASS_ITEMS = [
+  {g:'s', t:'我觉得很难让自己安静下来'},
+  {g:'a', t:'我感到口干舌燥'},
+  {g:'d', t:'我好像一点都没有感觉到任何愉快、舒畅'},
+  {g:'a', t:'我感到呼吸困难（例如气喘或透不过气来）'},
+  {g:'d', t:'我感到很难主动去开始工作'},
+  {g:'s', t:'我对事情往往做出过敏反应'},
+  {g:'a', t:'我感到颤抖（例如手抖）'},
+  {g:'s', t:'我觉得自己消耗了很多精力'},
+  {g:'a', t:'我担心一些可能让自己恐慌或出丑的场合'},
+  {g:'d', t:'我觉得自己对不久的将来没有什么可期盼的'},
+  {g:'s', t:'我感到忐忑不安'},
+  {g:'s', t:'我感到很难放松自己'},
+  {g:'d', t:'我感到忧郁沮丧'},
+  {g:'s', t:'我无法容忍任何阻碍我继续工作的事情'},
+  {g:'a', t:'我感到快要崩溃了'},
+  {g:'d', t:'我对任何事情都不能产生热情'},
+  {g:'d', t:'我觉得自己不怎么配做人'},
+  {g:'s', t:'我发觉自己很容易被触怒'},
+  {g:'a', t:'即使在没有明显的体力活动时，我也感到心律不齐'},
+  {g:'a', t:'我无缘无故地感到害怕'},
+  {g:'d', t:'我感到生命毫无意义'}
+];
+
+let psyMode = 'phq';
+let PSY_ITEMS = PHQ_ITEMS;
+let PSY_OPTS = PSY_OPTS_PHQ;
 let psyIdx = 0;
 let psyAns = new Array(PSY_ITEMS.length).fill(null);
 
-function startPsy(force){
+function startPsy(force, mode){
+  if (mode && mode !== psyMode){
+    psyMode = mode;
+    PSY_ITEMS = (mode === 'dass') ? DASS_ITEMS : PHQ_ITEMS;
+    PSY_OPTS = (mode === 'dass') ? PSY_OPTS_DASS : PSY_OPTS_PHQ;
+    psyIdx = 0; psyAns = new Array(PSY_ITEMS.length).fill(null);
+    force = true;
+  }
   const done = psyAns.filter(v => v !== null).length;
   if (!force && done > 0 && done < PSY_ITEMS.length){
     openSheet('继续上次的自评？',
@@ -2499,9 +2563,13 @@ function renderPsy(){
   const it = PSY_ITEMS[psyIdx];
   const sec = PSY_ITEMS.filter(x => x.g === it.g);
   const n = sec.indexOf(it) + 1;
-  $('psyTag').textContent = (it.g === 'd' ? '抑郁自评' : '焦虑自评') + ' · 过去两周 · ' + n + '/' + sec.length;
+  const tag = (psyMode === 'dass')
+    ? ({d:'抑郁维度', a:'焦虑维度', s:'压力维度'}[it.g] || '') + ' · 过去一周 · ' + n + '/' + sec.length
+    : (it.g === 'd' ? '抑郁自评' : '焦虑自评') + ' · 过去两周 · ' + n + '/' + sec.length;
+  $('psyTag').textContent = tag;
   $('psyText').textContent = it.t;
   $('psyCur').textContent = psyIdx + 1;
+  if ($('psyProg')) $('psyProg').innerHTML = '第 <b id="psyCur">' + (psyIdx + 1) + '</b> / ' + PSY_ITEMS.length + ' 题';
   const p = Math.round(psyIdx / PSY_ITEMS.length * 100);
   $('psyFill').style.width = p + '%';
   $('psyPct').textContent = p + '% · 约剩 ' + Math.max(1, Math.ceil((PSY_ITEMS.length - psyIdx) * 11 / 60)) + ' 分钟';
@@ -2554,8 +2622,103 @@ function gadLevel(s){
   return {l:4, t:'重度', cls:'l4'};
 }
 
+function dassLevel(g, v){
+  if (g === 'd'){
+    if (v <= 9) return {l:0, t:'正常', cls:'l0'};
+    if (v <= 13) return {l:1, t:'轻度', cls:'l1'};
+    if (v <= 20) return {l:2, t:'中度', cls:'l2'};
+    if (v <= 27) return {l:3, t:'重度', cls:'l3'};
+    return {l:4, t:'极重度', cls:'l4'};
+  }
+  if (g === 'a'){
+    if (v <= 7) return {l:0, t:'正常', cls:'l0'};
+    if (v <= 9) return {l:1, t:'轻度', cls:'l1'};
+    if (v <= 14) return {l:2, t:'中度', cls:'l2'};
+    if (v <= 19) return {l:3, t:'重度', cls:'l3'};
+    return {l:4, t:'极重度', cls:'l4'};
+  }
+  if (v <= 14) return {l:0, t:'正常', cls:'l0'};
+  if (v <= 18) return {l:1, t:'轻度', cls:'l1'};
+  if (v <= 25) return {l:2, t:'中度', cls:'l2'};
+  if (v <= 33) return {l:3, t:'重度', cls:'l3'};
+  return {l:4, t:'极重度', cls:'l4'};
+}
+
+function finishDass(){
+  const sumG = g => PSY_ITEMS.reduce((acc, it, i) => acc + (it.g === g ? (psyAns[i] || 0) : 0), 0) * 2;
+  const D = sumG('d'), A = sumG('a'), S = sumG('s');
+  const dl = dassLevel('d', D), al = dassLevel('a', A), sl = dassLevel('s', S);
+
+  $('phqScore').style.display = 'none';
+  $('dassScore').style.display = '';
+  $('dScore').innerHTML = D + '<small>/42</small>';
+  $('dasScore').innerHTML = A + '<small>/42</small>';
+  $('sScore').innerHTML = S + '<small>/42</small>';
+  $('dLvl').textContent = dl.t; $('dLvl').className = 'lvl ' + dl.cls;
+  $('dasLvl').textContent = al.t; $('dasLvl').className = 'lvl ' + al.cls;
+  $('sLvl').textContent = sl.t; $('sLvl').className = 'lvl ' + sl.cls;
+
+  $('psyRisk').style.display = 'none';
+  LS.set('psy_result', {dass:{D,A,S}, dassLvl:{d:dl.t,a:al.t,s:sl.t}, ts:Date.now()});
+  LS.del('psy_prog');
+
+  const maxL = Math.max(dl.l, al.l, sl.l);
+  let mean = '';
+  if (maxL === 0){
+    mean = '三个维度都落在正常范围。这说明最近一周，你没有报告明显的抑郁、焦虑或压力症状。即便如此，偶尔的情绪波动是正常的，不需要因为「分数正常」就否认难受的时刻。';
+  } else {
+    const parts = [];
+    if (dl.l > 0) parts.push('抑郁维度<b>' + dl.t + '</b>（' + D + ' 分）');
+    if (al.l > 0) parts.push('焦虑维度<b>' + al.t + '</b>（' + A + ' 分）');
+    if (sl.l > 0) parts.push('压力维度<b>' + sl.t + '</b>（' + S + ' 分）');
+    mean = '量表提示' + parts.join('、') + '偏高。<b>这是筛查结果，不是诊断</b>——它说明最近一周这些体验出现得比较频繁，而不是给你下结论。';
+    if (sl.l >= 2 && sl.l >= dl.l && sl.l >= al.l){
+      mean += '<br><br>压力维度最突出，常见于长期紧绷、任务堆积、休息不足的状态。这种状态下，先减负和补觉，往往比「更努力」更有用。';
+    }
+  }
+  if (maxL >= 2){
+    mean += '<br><br>任一维度达到中度及以上时，专业帮助通常比独自调节更有效。这不是「严重了才去」，而是早一点去可以少受一些罪。';
+  }
+  $('psyMeaning').innerHTML = mean;
+
+  const adv = [];
+  if (maxL === 0){
+    adv.push('保持规律作息：固定起床时间比固定睡觉时间更容易做到，也更能稳住情绪。');
+    adv.push('每周 3 次、每次 20 分钟以上的中等强度运动，对情绪改善有较稳定的证据支持。');
+    adv.push('留一件「不为成绩、只为喜欢」的事，哪怕每天 15 分钟。');
+  } else if (maxL === 1){
+    adv.push('先观察两周：每天简单记情绪、睡眠时长、运动量，看趋势而不是看单日。');
+    adv.push('优先修三件事：睡眠、日照、运动。对轻度情绪问题的影响常比想象中大。');
+    adv.push('两周后没有好转或继续变差，找学校心理老师或心理咨询师聊一次。');
+  } else if (maxL === 2){
+    adv.push('建议尽快预约心理咨询或精神心理科门诊，把这份分数直接给医生看。');
+    adv.push('不要独自扛：至少让一个身边的人知道你现在的情况。');
+    adv.push('把大任务拆小。状态差的时候，「今天只做一件小事」也算完成。');
+  } else {
+    adv.push('建议尽快到精神心理科就诊，由医生做完整评估。这个程度通常需要专业干预，而不是靠意志力。');
+    adv.push('如果医生建议药物或心理治疗，请按方案执行，不要自行停药。多数情况在规范治疗下会明显好转。');
+    adv.push('让家人或朋友知道你的情况，请他们陪同就诊。一个人去医院本身就很难。');
+    adv.push('把「必须马上好起来」的期待放下。恢复是波动的，不是直线。');
+  }
+  fillList('psyAdvice', adv);
+
+  if ($('psyDisc')){
+    $('psyDisc').innerHTML =
+      '<b>关于这份结果</b><br>' +
+      '· DASS-21 是筛查工具，<b>不能作为诊断依据</b>。分数偏高不等于患病，分数偏低也不排除问题。<br>' +
+      '· 它问的是<b>最近一周</b>的情况，比 PHQ-9 的「两周」更贴近当下状态。<br>' +
+      '· 分级参考（各维度满分 42）：抑郁 0–9 / 10–13 / 14–20 / 21–27 / 28+；焦虑 0–7 / 8–9 / 10–14 / 15–19 / 20+；压力 0–14 / 15–18 / 19–25 / 26–33 / 34+。<br>' +
+      '· 如果困扰持续两周以上并影响吃饭、睡觉、学习或人际，最靠谱的做法是去<b>精神心理科</b>面诊，把这份分数当作和医生交流的起点。';
+  }
+
+  go('s-psy-result');
+}
+
 function finishPsy(){
   sfxDone();
+  if (psyMode === 'dass'){ finishDass(); return; }
+  $('phqScore').style.display = '';
+  $('dassScore').style.display = 'none';
   const d = psyAns.slice(0, 9).reduce((a, b) => a + b, 0);
   const a = psyAns.slice(9, 16).reduce((x, y) => x + y, 0);
   const selfHarm = psyAns[8];
@@ -2667,6 +2830,7 @@ function saveQuiz(){
   try { LS.set('mbti_prog', {answers: answers.slice(), idx: idx, ts: Date.now()}); } catch(e){}
 }
 function savePsy(){
+  if (psyMode !== 'phq') return;
   try { LS.set('psy_prog', {answers: psyAns.slice(), idx: psyIdx, ts: Date.now()}); } catch(e){}
 }
 (function restoreQuiz(){
@@ -2731,6 +2895,15 @@ function copyTarot(){
 }
 function copyPsy(){
   const g = id => { const n = $(id); return n ? n.innerText.trim() : ''; };
+  if (psyMode === 'dass'){
+    copyText(
+      'DASS-21 抑郁：' + g('dScore') + '（' + g('dLvl') + '）\n' +
+      'DASS-21 焦虑：' + g('dasScore') + '（' + g('dasLvl') + '）\n' +
+      'DASS-21 压力：' + g('sScore') + '（' + g('sLvl') + '）\n\n' +
+      g('psyMeaning') +
+      '\n\n— 心理健康自评（DASS-21 筛查，不等于诊断）\n心理援助热线 12356（24 小时）');
+    return;
+  }
   const risk = ($('psyRisk').style.display !== 'none')
     ? '【需要优先关注】第 9 题（自伤相关念头）得分大于 0。这一项不看总分高低，都值得被认真对待。\n' +
       '可以告诉一个信得过的人，或拨打 12356（全国 24 小时心理援助热线，免费匿名）；如果有具体打算或已伤害自己，请拨 120 / 110。\n\n'
