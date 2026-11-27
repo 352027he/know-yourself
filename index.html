@@ -504,6 +504,15 @@ select:focus{outline:none;border-color:rgba(63,200,255,.6)}
 [data-theme="light"] .tag-fun{color:#9a5a10;background:rgba(255,170,90,.18)}
 [data-theme="light"] .tag-mid{color:#4b34b8;background:rgba(124,92,255,.16)}
 
+/* 选择页 */
+#s-pick .entry{padding:24px 20px}
+#s-pick .entry .ic{font-size:23px}
+#s-pick .entry .n{font-size:16.5px}
+#s-pick .entry .s{font-size:12.5px;margin-top:7px}
+#s-pick .entries{margin-top:24px}
+#s-pick .foot{margin-top:30px}
+#s-pick .resume{margin-bottom:16px}
+
 /* 首页 CTA */
 .cta-wrap{margin:24px 0 6px}
 .btn.cta{
@@ -687,6 +696,21 @@ select:focus{outline:none;border-color:rgba(63,200,255,.6)}
     </div>
   </div>
 
+  <div class="sec">
+    <button class="btn ghost" onclick="go('s-faq')">常见问题 · 这些测试到底准不准？</button>
+  </div>
+
+  <div class="foot">所有结果仅保存在你的设备本地 · 不上传、不联网</div>
+</section>
+
+<!-- ============ 选择方式 ============ -->
+<section class="screen" id="s-pick">
+  <div class="nav"><button onclick="go('s-home')">← 返回</button><div class="sp"></div><div class="ttl">选择方式</div></div>
+  <h1>想先从<em>哪一种</em><br>开始？</h1>
+  <p class="lead">四种工具性质不同，选一个当下最想看的。随时可以退回来换一种。</p>
+
+  <div id="resumeBox2"></div>
+
   <div class="entries" id="entries">
     <div class="entry" onclick="go('s-intro')">
       <div class="ic">◈</div>
@@ -712,10 +736,6 @@ select:focus{outline:none;border-color:rgba(63,200,255,.6)}
       <div class="s">PHQ-9 + GAD-7 · 16 题 · 约 3 分钟</div>
       <div class="go">›</div>
     </div>
-  </div>
-
-  <div class="sec">
-    <button class="btn ghost" onclick="go('s-faq')">常见问题 · 这些测试到底准不准？</button>
   </div>
 
   <div class="foot">所有结果仅保存在你的设备本地 · 不上传、不联网</div>
@@ -2081,19 +2101,7 @@ function toggleNotice(){
   const btn = d.previousElementSibling;
   if (btn) btn.textContent = d.classList.contains('on') ? '收起说明 ▴' : '展开逐项说明 ▾';
 }
-function homeStart(){
-  const e = $('entries');
-  if (!e) return;
-  e.scrollIntoView({behavior:'smooth', block:'center'});
-  e.querySelectorAll('.entry').forEach((n, i) => {
-    setTimeout(() => {
-      n.style.transition = 'box-shadow .45s, transform .45s';
-      n.style.boxShadow = '0 0 0 2px rgba(124,92,255,.6), 0 10px 30px -10px rgba(124,92,255,.7)';
-      n.style.transform = 'translateY(-2px)';
-      setTimeout(() => { n.style.boxShadow = ''; n.style.transform = ''; }, 1000);
-    }, i * 110);
-  });
-}
+function homeStart(){ go('s-pick'); }
 
 /* ---- FAQ ---- */
 function toggleQa(el){ el.parentNode.classList.toggle('on'); }
@@ -2125,7 +2133,8 @@ function resumeQuiz(){ go('s-quiz'); render(); }
 function resumePsy(){ go('s-psy-quiz'); renderPsy(); }
 function renderResume(){
   const box = $('resumeBox');
-  if (!box) return;
+  const box2 = $('resumeBox2');
+  if (!box && !box2) return;
   let html = '';
   const q = LS.get('mbti_prog', null);
   const qd = q && Array.isArray(q.answers) ? q.answers.filter(v => v !== null).length : 0;
@@ -2137,7 +2146,8 @@ function renderResume(){
   if (pd > 0 && pd < PSY_ITEMS.length){
     html += '<div class="resume" onclick="resumePsy()"><div class="ri">◍</div><div class="rt"><b>继续心理健康自评</b><br>已答 ' + pd + ' / ' + PSY_ITEMS.length + ' 题，进度还在</div><div class="ra">›</div></div>';
   }
-  box.innerHTML = html;
+  if (box) box.innerHTML = html;
+  if (box2) box2.innerHTML = html;
 }
 
 /* ---- 复制 ---- */
@@ -2179,7 +2189,7 @@ renderResume();
 const _go = go;
 go = function(id){
   _go(id);
-  if (id === 's-home') renderResume();
+  if (id === 's-home' || id === 's-pick') renderResume();
 };
 
 </script>
