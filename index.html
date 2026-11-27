@@ -163,28 +163,54 @@ h1 em{font-style:normal;background:linear-gradient(100deg,var(--p1),var(--p2));
 .spread .n{font-size:15px;font-weight:650}
 .spread .d{font-size:12.5px;color:var(--dim);margin-top:3px}
 .deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(68px,1fr));gap:9px;margin-top:18px}
+/* 牌背：深蓝底 + 亮金线 */
 .cardback{
-  aspect-ratio:.62;border-radius:10px;border:1px solid rgba(180,150,255,.35);
-  background:linear-gradient(160deg,#241b46,#141026 55%,#1d1533);
-  position:relative;cursor:pointer;transition:transform .18s,box-shadow .2s,opacity .2s;
+  aspect-ratio:.62;border-radius:10px;
+  border:1px solid rgba(255,214,150,.58);
+  background:
+    repeating-linear-gradient(116deg, rgba(255,230,180,.045) 0 1px, rgba(0,0,0,0) 1px 5px),
+    radial-gradient(115% 85% at 30% 8%, rgba(255,206,130,.16), rgba(0,0,0,0) 56%),
+    radial-gradient(100% 80% at 74% 102%, rgba(63,159,208,.18), rgba(0,0,0,0) 62%),
+    linear-gradient(158deg, #1e2745, #101728 52%, #1a2340);
+  position:relative;cursor:pointer;
+  transition:transform .18s, box-shadow .25s, border-color .25s, opacity .2s;
   display:grid;place-items:center;overflow:hidden;
+  box-shadow:inset 0 1px 0 rgba(255,232,180,.22), 0 2px 12px -4px rgba(0,0,0,.8);
 }
 .cardback::before{
-  content:"";position:absolute;inset:5px;border:1px solid rgba(180,150,255,.22);border-radius:6px;
+  content:"";position:absolute;inset:5px;border:1px solid rgba(255,214,150,.30);border-radius:6px;
 }
-.cardback::after{
-  content:"✦";font-size:25px;color:rgba(212,190,255,.72);
-  text-shadow:0 0 12px rgba(180,150,255,.55),0 0 28px rgba(140,110,255,.3);
-  transition:transform .22s ease,opacity .22s ease;
+.cardback::after{display:none}
+.cardback .cbart{
+  position:absolute;inset:0;width:100%;height:100%;pointer-events:none;
+  transition:transform .24s ease, opacity .24s ease;
 }
+.cbart .cb1{fill:rgba(255,226,168,.78);stroke:rgba(255,242,206,1);stroke-width:1.2;
+  filter:drop-shadow(0 0 5px rgba(255,206,120,.95))}
+.cbart .cb2{fill:none;stroke:rgba(255,218,156,.62);stroke-width:1;stroke-linecap:round;
+  filter:drop-shadow(0 0 3px rgba(255,200,120,.45))}
+.cbart .cb3{fill:none;stroke:rgba(255,214,150,.26);stroke-width:.7}
+/* 金色扫光 */
+.cardback .sh{
+  position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(104deg, rgba(0,0,0,0) 32%, rgba(255,232,180,.28) 48%, rgba(255,214,140,.40) 51%, rgba(0,0,0,0) 66%);
+  transform:translateX(-130%);
+}
+.cardback:hover{
+  border-color:rgba(255,232,190,.92);
+  box-shadow:inset 0 1px 0 rgba(255,238,200,.3), 0 0 22px -5px rgba(255,196,110,.75);
+}
+.cardback:hover .sh{animation:sweep .72s ease-out forwards}
+@keyframes sweep{ from{transform:translateX(-130%)} to{transform:translateX(130%)} }
 .cardback:active{transform:scale(.95)}
 .cardback.picked{
-  opacity:.34;pointer-events:none;
+  opacity:.42;pointer-events:none;
   transform:scale(.9) rotate(-6deg) translateY(4px);
-  box-shadow:0 0 0 1px rgba(200,170,255,.55) inset,0 6px 18px -6px rgba(0,0,0,.8);
+  border-color:rgba(255,226,180,.9);
+  box-shadow:0 0 0 1px rgba(255,220,160,.6) inset, 0 0 20px -4px rgba(255,196,110,.7);
 }
-.cardback.picked::after{transform:rotate(14deg) scale(1.18);opacity:.55}
-.cardback.taken{box-shadow:0 0 0 2px rgba(255,190,120,.9) inset}
+.cardback.picked .cbart{transform:rotate(14deg) scale(1.06);opacity:.6}
+.cardback.taken{box-shadow:0 0 0 2px rgba(255,196,120,.92) inset}
 .slotwrap{display:grid;gap:12px;margin-top:18px}
 .slot{border:1px solid var(--line);border-radius:16px;padding:15px 16px;background:var(--card);opacity:.45;transition:opacity .3s}
 .slot.filled{opacity:1;border-color:rgba(255,190,120,.35)}
@@ -261,11 +287,19 @@ select:focus{outline:none;border-color:rgba(63,200,255,.6)}
   box-sizing:border-box}
 .tface::after{content:'';position:absolute;inset:5px;border:1px solid rgba(255,200,130,.17);
   border-radius:7px;pointer-events:none}
-.tno{font-size:10.5px;letter-spacing:.14em;color:#e8c48a;font-weight:700}
-.tsym{font-size:30px;line-height:1;filter:drop-shadow(0 3px 7px rgba(0,0,0,.55))}
+.tno{font-size:10px;letter-spacing:.16em;color:#e8c48a;font-weight:700;opacity:.85;margin-bottom:2px}
+.tart{display:block;width:100%;flex:1;min-height:0}
+.tart .tsml line{stroke:rgba(143,210,242,.16);stroke-width:.7;fill:none}
+.tart .tsmd circle{fill:rgba(238,232,216,.55)}
+.tart .tfr1{fill:none;stroke:rgba(255,200,130,.42);stroke-width:1.6}
+.tart .tfr2{fill:none;stroke:rgba(255,200,130,.18);stroke-width:.8}
+.tart .tcorn{fill:none;stroke:rgba(232,196,138,.5);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+.tart .tfig{fill:none;stroke:#e8c48a;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;
+  filter:drop-shadow(0 0 5px rgba(232,196,138,.42))}
+.tart .tfig polygon,.tart .tfig path,.tart .tfig circle,.tart .tfig rect,.tart .tfig line{vector-effect:non-scaling-stroke}
 .tpips{display:flex;flex-wrap:wrap;gap:1px;justify-content:center;font-size:11px;width:64px;line-height:1.15}
 .tpips i{font-style:normal}
-.tnm{font-size:10px;color:#b9c0d4;letter-spacing:.02em;text-align:center;line-height:1.25}
+.tnm{font-size:10.5px;color:#c3cadb;letter-spacing:.06em;text-align:center;line-height:1.2;margin-top:3px}
 
 @keyframes scrIn{from{opacity:0}to{opacity:1}}
 @keyframes riseIn{from{opacity:0;transform:translate3d(0,16px,0)}to{opacity:1;transform:none}}
@@ -306,7 +340,7 @@ select:focus{outline:none;border-color:rgba(63,200,255,.6)}
 .tfacewrap{perspective:800px}
 .tface{animation:flipIn .62s cubic-bezier(.25,.8,.3,1) both}
 .tfi{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;
-  justify-content:space-between;padding:9px 6px;box-sizing:border-box}
+  justify-content:space-between;padding:8px 5px 7px;box-sizing:border-box}
 .tfi.rev{transform:rotate(180deg)}
 
 /* 进度条平滑 */
@@ -493,6 +527,10 @@ select:focus{outline:none;border-color:rgba(63,200,255,.6)}
 [data-theme="light"] .help{color:#1d4a63}
 [data-theme="light"] .sp-skip,[data-theme="light"] .sp-sub{color:rgba(240,232,214,.9)}
 
+/* 音效开关按钮 */
+.sfx-btn{right:62px;font-size:15px}
+.sfx-btn.off{opacity:.42;filter:grayscale(1)}
+
 /* 主题切换按钮 */
 .theme-btn{
   position:fixed;right:14px;top:calc(12px + env(safe-area-inset-top));z-index:60;
@@ -501,6 +539,8 @@ select:focus{outline:none;border-color:rgba(63,200,255,.6)}
   font-size:16px;line-height:1;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
   display:grid;place-items:center;transition:transform .18s;
 }
+.sfx-btn{right:62px;font-size:15px}
+.sfx-btn.off{opacity:.42}
 .theme-btn:active{transform:scale(.9)}
 [data-theme="light"] .theme-btn{background:rgba(255,255,255,.78);color:#2a2f3d}
 
@@ -741,6 +781,7 @@ select:focus{outline:none;border-color:rgba(63,200,255,.6)}
 </div>
 
 <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" aria-label="切换深浅色">☾</button>
+<button class="theme-btn sfx-btn" id="sfxBtn" onclick="toggleSfx()" aria-label="音效与震动开关">🔔</button>
 
 <div class="wrap">
 
@@ -1152,6 +1193,67 @@ select:focus{outline:none;border-color:rgba(63,200,255,.6)}
 </div>
 
 <script>
+
+/* =========================================================
+   音效 + 震动反馈（Web Audio 合成，无外部文件）
+   ========================================================= */
+let _actx = null;
+let _sfxOn = true;
+try { _sfxOn = localStorage.getItem('sfx') !== '0'; } catch(e){}
+
+function _ac(){
+  if (!_actx){
+    try { _actx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){ _actx = null; }
+  }
+  if (_actx && _actx.state === 'suspended'){ try { _actx.resume(); } catch(e){} }
+  return _actx;
+}
+function _tone(freq, dur, type, vol, delay){
+  if (!_sfxOn) return;
+  const ac = _ac(); if (!ac) return;
+  try {
+    const t0 = ac.currentTime + (delay || 0);
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || 'sine';
+    o.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol || 0.05, t0 + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(ac.destination);
+    o.start(t0); o.stop(t0 + dur + 0.03);
+  } catch(e){}
+}
+function _buzz(ms){
+  if (!_sfxOn) return;
+  try { if (navigator.vibrate) navigator.vibrate(ms); } catch(e){}
+}
+function sfxTap(){ _buzz(8); _tone(780, 0.085, 'sine', 0.042); }
+function sfxPick(){ _buzz(13); _tone(1040, 0.1, 'triangle', 0.05); _tone(1560, 0.07, 'sine', 0.02, 0.01); }
+function sfxDone(){
+  _buzz(22);
+  _tone(660, 0.15, 'sine', 0.05, 0);
+  _tone(880, 0.17, 'sine', 0.05, 0.075);
+  _tone(1100, 0.24, 'sine', 0.045, 0.16);
+}
+function toggleSfx(){
+  _sfxOn = !_sfxOn;
+  try { localStorage.setItem('sfx', _sfxOn ? '1' : '0'); } catch(e){}
+  const b = $('sfxBtn');
+  if (b){ b.classList.toggle('off', !_sfxOn); b.textContent = _sfxOn ? '🔔' : '🔕'; }
+  if (_sfxOn) sfxTap();
+}
+/* 全局点击反馈（捕获阶段，先于业务逻辑） */
+document.addEventListener('click', function(e){
+  if (e.target.closest('#sfxBtn')) return;
+  if (e.target.closest('.cardback')){ sfxPick(); return; }
+  if (e.target.closest('.btn,.opt,.spread,.theme-btn,.posterbtn,.pick-card')) sfxTap();
+}, true);
+/* 初始化按钮状态 */
+(function(){
+  const b = document.getElementById('sfxBtn');
+  if (b){ b.classList.toggle('off', !_sfxOn); b.textContent = _sfxOn ? '🔔' : '🔕'; }
+})();
+
 /* =========================================================
    通用
    ========================================================= */
@@ -1596,6 +1698,7 @@ function scoreAll(){
 }
 
 function finish(){
+  sfxDone();
   const {dims, pctAT} = scoreAll();
   const code = dims.map(d => d.lead).join('');
   const t = TYPES[code];
@@ -1821,19 +1924,152 @@ function buildDeck(){
 }
 
 /* 牌面：大牌=罗马数字+符号；小牌=点数+花色图标 */
-function faceHTML(c, rev){
-  let mid;
-  if (c.type === 'major'){
-    mid = '<div class="tsym">' + (MAJOR_SYM[c.no] || '✦') + '</div>';
-  } else if (c.rank && isNaN(parseInt(c.rank))){
-    mid = '<div class="tsym">' + (COURT_ICON[c.rank] || '✦') + '</div>';
-  } else {
-    const n = parseInt(c.rank) || 1;
-    mid = '<div class="tpips">' + Array(n).fill('<i>' + c.sym + '</i>').join('') + '</div>';
+/* ========== 塔罗牌面艺术系统（SVG 线稿） ========== */
+function _hashStr(str){
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function _starPts(cx, cy, r1, r2, n, rot){
+  const pts = [];
+  for (let i = 0; i < n * 2; i++){
+    const a = Math.PI * i / n - Math.PI / 2 + (rot || 0);
+    const r = i % 2 ? r2 : r1;
+    pts.push((cx + r * Math.cos(a)).toFixed(1) + ',' + (cy + r * Math.sin(a)).toFixed(1));
   }
+  return pts.join(' ');
+}
+function _rays(cx, cy, r0, r1, n, rot){
+  let o = '';
+  for (let i = 0; i < n; i++){
+    const a = 2 * Math.PI * i / n - Math.PI / 2 + (rot || 0);
+    o += '<line x1="' + (cx + r0 * Math.cos(a)).toFixed(1) + '" y1="' + (cy + r0 * Math.sin(a)).toFixed(1) +
+         '" x2="' + (cx + r1 * Math.cos(a)).toFixed(1) + '" y2="' + (cy + r1 * Math.sin(a)).toFixed(1) + '"/>';
+  }
+  return o;
+}
+/* 星图背景：每张牌按名字生成独一无二的星座连线 */
+function _starMap(seed){
+  let x = seed || 1;
+  const rnd = () => { x = (Math.imul(x, 1664525) + 1013904223) >>> 0; return x / 4294967296; };
+  const pts = [];
+  for (let i = 0; i < 9; i++) pts.push([26 + rnd() * 188, 34 + rnd() * 285, 0.7 + rnd() * 1.5]);
+  let lines = '';
+  for (let i = 0; i < pts.length - 1; i++){
+    lines += '<line x1="' + pts[i][0].toFixed(1) + '" y1="' + pts[i][1].toFixed(1) +
+             '" x2="' + pts[i+1][0].toFixed(1) + '" y2="' + pts[i+1][1].toFixed(1) + '"/>';
+  }
+  let dots = '';
+  for (const p of pts) dots += '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="' + p[2].toFixed(2) + '"/>';
+  return '<g class="tsml">' + lines + '</g><g class="tsmd">' + dots + '</g>';
+}
+/* 四花色矢量图标（60×60 坐标系） */
+const SUIT_ART = {
+  权杖: '<path d="M15 47 L42 11"/><path d="M42 11 c-8 1 -12 7 -8 13 c6 -1 10 -6 8 -13z"/>' +
+        '<path d="M24 35 l-6 -1"/><path d="M30 27 l-6 -1"/><path d="M35 19 l-5 -1"/><circle cx="15" cy="47" r="1.8"/>',
+  圣杯: '<path d="M14 15 h32"/><path d="M16 15 v10 a14 14 0 0 0 28 0 v-10"/>' +
+        '<path d="M22 27 q8 4 16 0" opacity=".65"/><path d="M30 39 v10"/><path d="M20 49 h20"/><path d="M24 44 h12"/>',
+  宝剑: '<path d="M30 7 v33"/><path d="M27 10 l3 -4 3 4"/><path d="M16 28 q14 5 28 0"/>' +
+        '<path d="M30 40 v3"/><circle cx="30" cy="47" r="3"/><path d="M26 47 h8"/>',
+  星币: '<circle cx="30" cy="30" r="20"/><circle cx="30" cy="30" r="16" opacity=".55"/>' +
+        '<polygon points="' + _starPts(30, 30, 13, 5.4, 5) + '"/><circle cx="30" cy="30" r="1.6"/>'
+};
+/* 22 张大阿卡纳符号（240×353 画布，中心约 120,170） */
+const MAJOR_ART = {
+  '0':  '<ellipse cx="120" cy="158" rx="27" ry="38"/>' +
+        '<path d="M78 236 l34 -34"/><circle cx="78" cy="236" r="2.6"/>' +
+        '<path d="M112 96 l8 0 M116 92 l0 8"/>' +
+        '<path d="M86 214 q34 14 68 -6"/>',
+  'I':  '<circle cx="102" cy="170" r="19"/><circle cx="138" cy="170" r="19"/>' +
+        '<line x1="120" y1="104" x2="120" y2="151"/><circle cx="120" cy="97" r="5"/><line x1="120" y1="196" x2="120" y2="230"/>',
+  'II': '<line x1="80" y1="100" x2="80" y2="238"/><line x1="160" y1="100" x2="160" y2="238"/>' +
+        '<path d="M120 126 a30 30 0 1 0 0 60 a23 23 0 1 1 0 -60z"/>',
+  'III':'<circle cx="120" cy="156" r="26"/><line x1="120" y1="182" x2="120" y2="228"/><line x1="102" y1="200" x2="138" y2="200"/>' +
+        '<circle cx="96" cy="112" r="2.6"/><circle cx="120" cy="102" r="2.6"/><circle cx="144" cy="112" r="2.6"/>',
+  'IV': '<rect x="78" y="132" width="84" height="82" rx="5"/><path d="M92 122 q11 -19 21 -3"/><path d="M148 122 q-11 -19 -21 -3"/>',
+  'V':  '<line x1="120" y1="98" x2="120" y2="238"/><line x1="94" y1="128" x2="146" y2="128"/>' +
+        '<line x1="101" y1="168" x2="139" y2="168"/><line x1="94" y1="208" x2="146" y2="208"/>',
+  'VI': '<circle cx="104" cy="172" r="27"/><circle cx="136" cy="172" r="27"/><circle cx="120" cy="116" r="9"/>' + _rays(120,116,14,22,8),
+  'VII':'<circle cx="120" cy="168" r="46"/>' + _rays(120,168,16,44,6) + '<circle cx="120" cy="168" r="8"/>',
+  'VIII':'<circle cx="103" cy="170" r="18"/><circle cx="137" cy="170" r="18"/>' + _rays(120,168,50,63,12),
+  'IX': '<polygon points="120,108 146,154 94,154"/><polygon points="120,228 146,182 94,182"/><circle cx="120" cy="168" r="3"/>',
+  'X':  '<circle cx="120" cy="168" r="46"/><circle cx="120" cy="168" r="35"/>' + _rays(120,168,0,33,8) + '<circle cx="120" cy="168" r="5"/>',
+  'XI': '<line x1="120" y1="100" x2="120" y2="238"/><line x1="78" y1="132" x2="162" y2="132"/>' +
+        '<path d="M78 132 l-13 25 h26z"/><path d="M162 132 l-13 25 h26z"/><path d="M120 100 l13 -13"/>',
+  'XII':'<line x1="78" y1="104" x2="162" y2="104"/><line x1="120" y1="104" x2="120" y2="142"/>' +
+        '<polygon points="120,232 151,152 89,152"/>',
+  'XIII':'<line x1="120" y1="126" x2="120" y2="232"/><line x1="94" y1="164" x2="146" y2="164"/>' +
+        '<path d="M106 112 a20 20 0 1 0 28 0"/>',
+  'XIV':'<polygon points="99,132 141,132 120,170"/><polygon points="99,206 141,206 120,170"/>' +
+        '<path d="M108 148 q12 6 0 14" opacity=".7"/>',
+  'XV': '<polygon points="' + _starPts(120, 168, 46, 19, 5, Math.PI) + '"/><path d="M76 112 l-9 -16"/><path d="M164 112 l9 -16"/>',
+  'XVI':'<rect x="95" y="142" width="50" height="86" rx="2"/><polygon points="86,142 120,110 154,142"/>' +
+        '<path d="M142 96 l-15 26 11 2 -17 24"/>' +
+        '<path d="M95 180 l-13 11" opacity=".8"/><path d="M145 194 l13 9" opacity=".8"/>' +
+        '<polygon points="74,232 82,218 88,232"/><polygon points="152,234 160,220 166,234"/>',
+  'XVII':'<polygon points="' + _starPts(120, 166, 50, 22, 8) + '"/>' +
+        '<circle cx="90" cy="230" r="2.6"/><circle cx="120" cy="238" r="2.6"/><circle cx="150" cy="230" r="2.6"/>',
+  'XVIII':'<path d="M120 118 a42 42 0 1 0 0 84 a34 34 0 1 1 0 -84z"/>' +
+        '<circle cx="86" cy="118" r="2.6"/><circle cx="120" cy="106" r="2.6"/><circle cx="154" cy="118" r="2.6"/>',
+  'XIX':'<circle cx="120" cy="168" r="34"/>' + _rays(120,168,42,55,16) + '<circle cx="120" cy="168" r="5"/>',
+  'XX': '<polygon points="92,186 154,158 154,196"/><line x1="120" y1="112" x2="120" y2="152"/>' +
+        '<line x1="105" y1="132" x2="135" y2="132"/>',
+  'XXI':'<ellipse cx="120" cy="168" rx="46" ry="60"/><ellipse cx="120" cy="168" rx="37" ry="51" opacity=".45"/>' +
+        '<circle cx="120" cy="168" r="5"/>' + _rays(120,168,9,20,4,Math.PI/4) +
+        '<circle cx="120" cy="120" r="2.8"/><circle cx="120" cy="216" r="2.8"/><circle cx="93" cy="168" r="2.8"/><circle cx="147" cy="168" r="2.8"/>'
+};
+/* 宫廷牌冠饰 */
+const COURT_CROWN = {
+  侍从: '<circle cx="120" cy="106" r="7"/>',
+  骑士: '<path d="M100 108 q10 -20 24 -6 q8 6 4 16"/><line x1="104" y1="118" x2="136" y2="118"/>',
+  王后: '<polygon points="96,116 108,96 120,112 132,96 144,116"/><circle cx="120" cy="90" r="3"/>',
+  国王: '<polygon points="92,116 104,94 120,110 136,94 148,116"/><circle cx="120" cy="86" r="3.4"/><line x1="92" y1="122" x2="148" y2="122"/>'
+};
+/* 组装中心图案 */
+function _tarotArt(c){
+  const C = 'class="tfig"';
+  if (c.type === 'major') return '<g ' + C + '>' + (MAJOR_ART[c.no] || '') + '</g>';
+  const suit = c.suit || c.en || '';
+  const icon = SUIT_ART[suit] || SUIT_ART['星币'];
+  if (c.rank && isNaN(parseInt(c.rank))){
+    return '<g ' + C + '>' + (COURT_CROWN[c.rank] || '') +
+      '<g transform="translate(72,130) scale(1.6)">' + icon + '</g></g>';
+  }
+  const n = parseInt(c.rank) || 1;
+  const LAY = {
+    1:  [[120,168]],
+    2:  [[120,132],[120,204]],
+    3:  [[120,126],[99,196],[141,196]],
+    4:  [[96,136],[144,136],[96,200],[144,200]],
+    5:  [[96,128],[144,128],[120,168],[96,208],[144,208]],
+    6:  [[96,126],[144,126],[96,168],[144,168],[96,210],[144,210]],
+    7:  [[96,120],[144,120],[96,156],[144,156],[120,176],[96,214],[144,214]],
+    8:  [[88,130],[117,130],[143,130],[172,130],[88,206],[117,206],[143,206],[172,206]],
+    9:  [[88,126],[120,126],[152,126],[88,168],[120,168],[152,168],[88,210],[120,210],[152,210]],
+    10: [[120,108],[101,140],[139,140],[82,172],[120,172],[158,172],[63,204],[101,204],[139,204],[177,204]]
+  };
+  const SC = {1:1.85, 2:1.15, 3:1.02, 4:0.92, 5:0.85, 6:0.78, 7:0.74, 8:0.68, 9:0.62, 10:0.56};
+  const pos = LAY[n] || LAY[1];
+  const sc = SC[n] || 0.6;
+  let out = '';
+  for (const [px, py] of pos){
+    out += '<g transform="translate(' + (px - 30*sc).toFixed(1) + ',' + (py - 30*sc).toFixed(1) + ') scale(' + sc + ')">' + icon + '</g>';
+  }
+  return '<g ' + C + '>' + out + '</g>';
+}
+function faceHTML(c, rev){
   const top = c.type === 'major' ? c.no : (c.rank || '');
   return '<div class="tface"><div class="tfi' + (rev ? ' rev' : '') + '">' +
-    '<div class="tno">' + top + '</div>' + mid +
+    '<div class="tno">' + top + '</div>' +
+    '<svg class="tart" viewBox="0 0 240 353" preserveAspectRatio="xMidYMid meet">' +
+      _starMap(_hashStr(c.name)) +
+      '<rect class="tfr1" x="9" y="9" width="222" height="335" rx="11"/>' +
+      '<rect class="tfr2" x="17" y="17" width="206" height="319" rx="7"/>' +
+      '<g class="tcorn"><path d="M26 34 v-8 h8"/><path d="M214 34 v-8 h-8"/>' +
+      '<path d="M26 319 v8 h8"/><path d="M214 319 v8 h-8"/>' +
+      '<path d="M120 24 l4 5 -4 5 -4 -5z"/></g>' +
+      _tarotArt(c) +
+    '</svg>' +
     '<div class="tnm">' + c.name + '</div></div></div>';
 }
 
@@ -1871,6 +2107,13 @@ function beginDraw(){
     const el = document.createElement('div');
     el.className = 'cardback';
     el.dataset.i = i;
+    el.innerHTML = '<i class="sh"></i>' +
+      '<svg class="cbart" viewBox="0 0 60 97" aria-hidden="true">' +
+        '<path class="cb1" d="M30 30 l6.5 11.5 -6.5 11.5 -6.5 -11.5z"/>' +
+        '<path class="cb2" d="M30 15 v6 M30 76 v6 M18 52 h6 M36 52 h6"/>' +
+        '<circle class="cb2" cx="30" cy="52" r="15"/>' +
+        '<circle class="cb3" cx="30" cy="52" r="21"/>' +
+      '</svg>';
     el.onclick = () => takeCard(el, i);
     box.appendChild(el);
   });
@@ -1925,6 +2168,7 @@ function showReading(){
   if (revs === picked.length) s += '<br><br>全部逆位，通常表示能量还停在内部：想得多、动得少，或者时机未到。';
   s += '<br><br><span style="color:#8b93a7;font-size:12px">牌义是象征性的解读材料，不构成对未来的预测，也不替代专业意见。</span>';
   $('reading').innerHTML = s;
+  sfxDone();
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
@@ -2044,6 +2288,7 @@ function readZodiac(){
   $('zArt').src = (typeof ZODIAC_ART !== 'undefined' && ZODIAC_ART[z.en.toLowerCase()]) ? ZODIAC_ART[z.en.toLowerCase()] : '';
   $('zSym').textContent = z.sym;
   $('zName').textContent = z.name;
+  sfxDone();
   $('zEn').textContent = z.en;
   $('zDate').textContent = z.start[0] + '月' + z.start[1] + '日 – ' + z.end[0] + '月' + z.end[1] + '日';
   $('zChips').innerHTML = [z.el, z.mode, '守护星 ' + z.ruler].map(t => '<span class="chip">' + t + '</span>').join('');
@@ -2178,6 +2423,7 @@ function gadLevel(s){
 }
 
 function finishPsy(){
+  sfxDone();
   const d = psyAns.slice(0, 9).reduce((a, b) => a + b, 0);
   const a = psyAns.slice(9, 16).reduce((x, y) => x + y, 0);
   const selfHarm = psyAns[8];
@@ -2448,6 +2694,7 @@ function wrapText(x, text, cx, y, maxW, lh){
   return out.length;
 }
 function showPoster(canvas){
+  sfxDone();
   const img = $('posterImg');
   img.src = canvas.toDataURL('image/jpeg', 0.92);
   $('posterView').classList.add('on');
@@ -2534,101 +2781,124 @@ function svgToImage(svg){
     } catch(e){ res(null); }
   });
 }
-function drawTarotFace(x, c, rev, px, py, pw, ph){
-  // 卡面
+
+/* 生成可独立渲染的牌面 SVG（内联样式，供 canvas 使用） */
+function _standaloneSVG(c, rev){
+  const style = '<style>' +
+    '.tsml line{stroke:rgba(143,210,242,.16);stroke-width:.7;fill:none}' +
+    '.tsmd circle{fill:rgba(238,232,216,.55)}' +
+    '.tfr1{fill:none;stroke:rgba(255,200,130,.42);stroke-width:1.6}' +
+    '.tfr2{fill:none;stroke:rgba(255,200,130,.18);stroke-width:.8}' +
+    '.tcorn{fill:none;stroke:rgba(232,196,138,.5);stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}' +
+    '.tfig{fill:none;stroke:#e8c48a;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}' +
+    '</style>';
+  const inner = _starMap(_hashStr(c.name)) +
+    '<rect class="tfr1" x="9" y="9" width="222" height="335" rx="11"/>' +
+    '<rect class="tfr2" x="17" y="17" width="206" height="319" rx="7"/>' +
+    '<g class="tcorn"><path d="M26 34 v-8 h8"/><path d="M214 34 v-8 h-8"/>' +
+    '<path d="M26 319 v8 h8"/><path d="M214 319 v8 h-8"/>' +
+    '<path d="M120 24 l4 5 -4 5 -4 -5z"/></g>' +
+    _tarotArt(c);
+  const rot = rev ? ' transform="rotate(180 120 176)"' : '';
+  return '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="353" viewBox="0 0 240 353">' +
+    style + '<g' + rot + '>' + inner + '</g></svg>';
+}
+function svgStrToImage(str){
+  return new Promise(res => {
+    try {
+      const blob = new Blob([str], {type:'image/svg+xml;charset=utf-8'});
+      const url = URL.createObjectURL(blob);
+      const img = new Image();
+      img.onload = () => res(img);
+      img.onerror = () => res(null);
+      img.src = url;
+    } catch(e){ res(null); }
+  });
+}
+
+async function drawTarotFace(x, c, rev, px, py, pw, ph){
+  // 牌面底
   const g = x.createLinearGradient(px, py, px + pw, py + ph);
   g.addColorStop(0, '#20263f'); g.addColorStop(.55, '#151a2e'); g.addColorStop(1, '#1a1730');
   x.fillStyle = g;
   rr(x, px, py, pw, ph, 20); x.fill();
-  // 内框
-  x.strokeStyle = 'rgba(255,200,130,.22)'; x.lineWidth = 1.5;
-  rr(x, px + 13, py + 13, pw - 26, ph - 26, 13); x.stroke();
+  // SVG 线稿
+  const img = await svgStrToImage(_standaloneSVG(c, rev));
+  if (img){
+    x.save();
+    rr(x, px, py, pw, ph, 20); x.clip();
+    x.drawImage(img, px, py, pw, ph);
+    x.restore();
+  }
   // 外框
   x.strokeStyle = 'rgba(255,206,124,.55)'; x.lineWidth = 3;
   rr(x, px, py, pw, ph, 20); x.stroke();
-
-  x.save();
-  if (rev){
-    x.translate(px + pw/2, py + ph/2);
-    x.rotate(Math.PI);
-    x.translate(-(px + pw/2), -(py + ph/2));
-  }
-  x.textAlign = 'center';
-
-  // 编号
-  const top = c.type === 'major' ? c.no : (c.rank || '');
-  if (top){
-    x.fillStyle = 'rgba(232,196,138,.85)';
-    x.font = '600 26px ' + PF;
-    x.fillText(top, px + pw/2, py + 62);
-  }
-
-  const cx = px + pw/2, cy = py + ph/2 + 6;
-
-  if (c.type === 'major'){
-    const sym = (typeof MAJOR_SYM !== 'undefined' && MAJOR_SYM[c.no]) || '✦';
-    x.font = '400 150px ' + PF;
-    x.fillText(sym, cx, cy + 52);
-  } else if (c.rank && isNaN(parseInt(c.rank))){
-    const sym = (typeof COURT_ICON !== 'undefined' && COURT_ICON[c.rank]) || '✦';
-    x.font = '400 140px ' + PF;
-    x.fillText(sym, cx, cy + 48);
-  } else {
-    const n = parseInt(c.rank) || 1;
-    const sym = c.sym || '✦';
-    const cols = n <= 2 ? n : (n <= 6 ? 3 : 4);
-    const rows = Math.ceil(n / cols);
-    const cell = Math.min(96, (pw - 110) / cols);
-    const fs = Math.floor(cell * 0.82);
-    x.font = '400 ' + fs + 'px ' + PF;
-    x.fillStyle = 'rgba(255,214,150,.95)';
-    const startX = cx - (cols - 1) * cell / 2;
-    const startY = cy - (rows - 1) * cell / 2 + fs * 0.35;
-    for (let i = 0; i < n; i++){
-      const r = Math.floor(i / cols), col = i % cols;
-      x.fillText(sym, startX + col * cell, startY + r * cell);
-    }
-  }
-
-  // 牌名
-  x.fillStyle = 'rgba(242,238,228,.92)';
-  x.font = '600 31px ' + PF;
-  x.fillText(c.name, px + pw/2, py + ph - 42);
-
-  x.restore();
 }
 
 async function makeTarotPoster(){
   const c = posterCanvas(), x = c.getContext('2d'), W = 1080, H = 1440;
   drawPosterBG(x, W, H, '232,169,74');
 
-  const first = picked[0];
-  drawTarotFace(x, first, first._rev, W/2 - 200, 200, 400, 588);
+  const n = picked.length;
+  const cw = n === 1 ? 380 : (n === 2 ? 318 : 272);
+  const chh = cw / 0.68;
+  const gap = n === 1 ? 0 : (n === 2 ? 46 : 34);
+  const total = n * cw + (n - 1) * gap;
+  const x0 = (W - total) / 2, y0 = 196;
 
   x.textAlign = 'center';
-  x.fillStyle = '#f6f2ea';
-  x.font = '800 78px ' + PF;
-  x.fillText(first.name, W/2, 880);
+  x.fillStyle = 'rgba(214,182,120,.92)';
+  x.font = '500 27px ' + PF;
+  x.fillText('塔罗 · ' + (curSpread.name || '抽牌'), W / 2, 116);
+  x.fillStyle = 'rgba(150,158,182,.62)';
+  x.font = '400 23px ' + PF;
+  x.fillText('牌是镜子，不是答案', W / 2, 158);
 
-  const ori = first._rev ? '逆位' : '正位';
-  x.font = '600 30px ' + PF;
-  const ow = x.measureText(ori).width + 52;
-  x.strokeStyle = 'rgba(255,206,124,.6)'; x.lineWidth = 2;
-  rr(x, W/2 - ow/2, 918, ow, 52, 26); x.stroke();
-  x.fillStyle = '#ffcf8a';
-  x.fillText(ori, W/2, 953);
+  for (let i = 0; i < n; i++){
+    const cx = x0 + i * (cw + gap);
+    const ccx = cx + cw / 2;
+    const card = picked[i];
+    const rev = !!card._rev;
 
-  x.fillStyle = 'rgba(200,208,226,.75)';
-  x.font = '400 26px ' + PF;
-  x.fillText(first.type === 'major' ? '大阿卡纳 ' + first.no + ' · ' + first.en : first.en + ' · 小阿卡纳', W/2, 1020);
+    // 位置标签
+    if (curSpread.pos && curSpread.pos[i]){
+      x.textAlign = 'center';
+      x.fillStyle = 'rgba(200,168,106,.85)';
+      x.font = '500 24px ' + PF;
+      x.fillText(curSpread.pos[i], ccx, y0 - 22);
+    }
 
-  x.fillStyle = 'rgba(206,214,232,.8)';
-  x.font = '400 29px ' + PF;
-  wrapText(x, first._rev ? first.rev : first.up, W/2, 1090, 820, 46);
+    await drawTarotFace(x, card, rev, cx, y0, cw, chh);
 
+    // 牌名 + 正逆位
+    x.font = '650 30px ' + PF;
+    const nw = x.measureText(card.name).width;
+    x.font = '500 22px ' + PF;
+    const ow = x.measureText(rev ? '逆位' : '正位').width + 30;
+    const sx = ccx - (nw + 14 + ow) / 2;
+    x.textAlign = 'left';
+    x.fillStyle = '#f6f2ea';
+    x.font = '650 30px ' + PF;
+    x.fillText(card.name, sx, y0 + chh + 50);
+    x.strokeStyle = rev ? 'rgba(255,140,120,.45)' : 'rgba(120,220,160,.4)';
+    x.lineWidth = 2;
+    rr(x, sx + nw + 14, y0 + chh + 30, ow, 38, 19); x.stroke();
+    x.fillStyle = rev ? '#ffb0a8' : '#8fe0b0';
+    x.font = '500 22px ' + PF;
+    x.textAlign = 'center';
+    x.fillText(rev ? '逆位' : '正位', sx + nw + 14 + ow / 2, y0 + chh + 51);
+
+    // 牌义
+    x.textAlign = 'center';
+    x.fillStyle = 'rgba(214,221,236,.86)';
+    x.font = '400 23px ' + PF;
+    wrapText(x, rev ? card.rev : card.up, ccx, y0 + chh + 100, cw + 26, 34);
+  }
+
+  x.textAlign = 'center';
   x.fillStyle = 'rgba(150,158,182,.55)';
   x.font = '400 21px ' + PF;
-  x.fillText('塔罗是象征性解读工具 · 不预测未来，不替代专业意见', W/2, 1276);
+  x.fillText('塔罗是象征性的投射工具 · 不预测未来，不替代专业意见', W / 2, 1276);
   drawPosterBrand(x, W, H, '塔罗抽牌 · 78 张');
   showPoster(c);
 }
