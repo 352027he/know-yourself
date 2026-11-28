@@ -1356,7 +1356,7 @@ function _tone(freq, dur, type, vol, delay){
     o.type = type || 'sine';
     o.frequency.setValueAtTime(freq, t0);
     g.gain.setValueAtTime(0.0001, t0);
-    g.gain.exponentialRampToValueAtTime(vol || 0.05, t0 + 0.008);
+    g.gain.exponentialRampToValueAtTime(vol || 0.078, t0 + 0.008);
     g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
     o.connect(g); g.connect(ac.destination);
     o.start(t0); o.stop(t0 + dur + 0.03);
@@ -1410,7 +1410,7 @@ function _bgmStart(){
   const n=_bgmCtx.currentTime;
   _bgmGain.gain.cancelScheduledValues(n);
   _bgmGain.gain.setValueAtTime(Math.max(_bgmGain.gain.value,0.0001),n);
-  _bgmGain.gain.linearRampToValueAtTime(0.62,n+3.0);
+  _bgmGain.gain.linearRampToValueAtTime(0.92,n+3.0);
   const pr=a.play(); if(pr&&pr.catch) pr.catch(function(){});
 }
 function _bgmStop(){
