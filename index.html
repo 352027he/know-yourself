@@ -827,6 +827,16 @@ select:focus{outline:none;border-color:rgba(63,200,255,.6)}
 [data-theme="light"] .cta-sub{color:#565d70}
 [data-theme="light"] .entry .tag{font-weight:700}
 #s-pick .entry .tag{font-size:9.5px;padding:8px 4px}
+
+#splash .sp-hint{position:absolute;bottom:max(66px,calc(env(safe-area-inset-bottom) + 42px));left:0;right:0;
+  text-align:center;font-size:10.5px;letter-spacing:.18em;color:rgba(226,216,200,.55);
+  opacity:0;z-index:4;animation:subIn 1s ease 1.6s both}
+#splash button.sp-skip{position:absolute;bottom:max(24px,env(safe-area-inset-bottom));left:0;right:0;margin:0 auto;
+  width:auto;background:transparent;border:1px solid rgba(226,216,200,.30);color:rgba(226,216,200,.78);
+  padding:6px 20px;border-radius:999px;font-size:11px;letter-spacing:.14em;cursor:pointer;
+  z-index:5;opacity:0;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  animation:subIn 1s ease 2.9s both}
+#splash button.sp-skip:active{background:rgba(226,216,200,.12)}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0a0c14">
@@ -873,7 +883,8 @@ select:focus{outline:none;border-color:rgba(63,200,255,.6)}
       <div class="sp-sub">四种方式 · 看见真实的自己</div>
     </div>
   </div>
-  <div class="sp-skip">轻触任意处跳过</div>
+  <div class="sp-hint">🔊 轻触屏幕 · 聆听开屏音效</div>
+  <button class="sp-skip" type="button">跳过 ›</button>
 </div>
 
 <div class="tools" id="tools">
@@ -1596,55 +1607,61 @@ const $ = id => document.getElementById(id);
     if (!ended) raf = requestAnimationFrame(loop);
   }
 
-  // 开屏合成音效：低音铺底 + 上行神圣音阶（点一下跳过也会补一次交互解锁）
-  function splashSound(){
-    let ctx;
-    try{ ctx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ return; }
-    function play(){
-      try{
-        if (ctx.state !== 'running') ctx.resume();
-        const t = ctx.currentTime;
-        /* 低音铺底 */
-        [0, 1.1, 2.1].forEach(d => {
-          [55, 110, 164.81, 220].forEach((f, i) => {
-            const o = ctx.createOscillator(), g = ctx.createGain();
-            o.type = i < 2 ? 'sine' : 'triangle'; o.frequency.value = f;
-            const t0 = t + d;
-            g.gain.setValueAtTime(0.0001, t0);
-            g.gain.linearRampToValueAtTime(0.026, t0 + 0.7);
-            g.gain.exponentialRampToValueAtTime(0.0001, t0 + 3.4);
-            o.connect(g); g.connect(ctx.destination); o.start(t0); o.stop(t0 + 3.6);
-          });
+  // 开屏合成音效：低音铺底 + 上行神圣音阶；复用同一个 AudioContext
+function splashSound(){
+  let ctx = window.__splashSnd || null;
+  function play(){
+    try{
+      if (ctx.state !== 'running') ctx.resume();
+      const t = ctx.currentTime;
+      /* 低音铺底 */
+      [0, 1.1, 2.1].forEach(d => {
+        [55, 110, 164.81, 220].forEach((f, k) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = k < 2 ? 'sine' : 'triangle'; o.frequency.value = f;
+          const t0 = t + d;
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(0.026, t0 + 0.7);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + 3.4);
+          o.connect(g); g.connect(ctx.destination); o.start(t0); o.stop(t0 + 3.6);
         });
-        /* 上行神圣音阶 */
-        [[0,220],[.32,293.66],[.62,369.99],[1.05,466.16],[1.6,554.37],[2.5,739.99]].forEach(n=>{
-          const fd=n[1], t0=t+n[0], dur= n[0]>=1.5 ? 1.4 : 0.5;
-          const o=ctx.createOscillator(), g=ctx.createGain();
-          o.type='sine'; o.frequency.value=fd;
-          g.gain.setValueAtTime(0.0001,t0);
-          g.gain.exponentialRampToValueAtTime(0.15,t0+0.12);
-          g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
-          const o2=ctx.createOscillator(), g2=ctx.createGain();
-          o2.type='sine'; o2.frequency.value=fd*2;
-          g2.gain.setValueAtTime(0.0001,t0);
-          g2.gain.linearRampToValueAtTime(0.036,t0+0.12);
-          g2.gain.linearRampToValueAtTime(0.0001,t0+dur);
-          o.connect(g); o2.connect(g2); g.connect(ctx.destination); g2.connect(ctx.destination);
-          o.start(t0); o.stop(t0+dur+0.05); o2.start(t0); o2.stop(t0+dur+0.05);
-        });
-      }catch(e){}
-    }
-    if (ctx.state === 'running'){ play(); }
-    else{
-      ctx.resume().then(function(){ if (ctx.state === 'running') play(); }).catch(function(){});
-      const kick = function(){ ctx.resume().then(function(){ if (ctx.state === 'running') play(); }).catch(function(){}); };
-      document.addEventListener('pointerdown', kick, {once:true, passive:true});
-      document.addEventListener('touchstart', kick, {once:true, passive:true});
-    }
+      });
+      /* 上行神圣音阶 */
+      [[0,220],[.32,293.66],[.62,369.99],[1.05,466.16],[1.6,554.37],[2.5,739.99]].forEach(n=>{
+        const fd=n[1], t0=t+n[0], dur = n[0] >= 1.5 ? 1.4 : 0.5;
+        const o=ctx.createOscillator(), g=ctx.createGain();
+        o.type='sine'; o.frequency.value=fd;
+        g.gain.setValueAtTime(0.0001,t0);
+        g.gain.exponentialRampToValueAtTime(0.16,t0+0.12);
+        g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+        const o2=ctx.createOscillator(), g2=ctx.createGain();
+        o2.type='sine'; o2.frequency.value=fd*2;
+        g2.gain.setValueAtTime(0.0001,t0);
+        g2.gain.linearRampToValueAtTime(0.038,t0+0.12);
+        g2.gain.linearRampToValueAtTime(0.0001,t0+dur);
+        o.connect(g); o2.connect(g2); g.connect(ctx.destination); g2.connect(ctx.destination);
+        o.start(t0); o.stop(t0+dur+0.05); o2.start(t0); o2.stop(t0+dur+0.05);
+      });
+    }catch(e){}
   }
+  if (!ctx){
+    try{ ctx = new (window.AudioContext || window.webkitAudioContext)(); window.__splashSnd = ctx; }
+    catch(e){ return; }
+  }
+  if (ctx.state === 'running'){ play(); }
+  else{
+    ctx.resume().then(function(){ if (ctx.state === 'running') play(); }).catch(function(){});
+  }
+}
+splashSound();
+let _snd = false;
+function ensureSplashSound(){
+  if (_snd) return;
+  _snd = true;
   splashSound();
-
-  function finish(){
+}
+sp.addEventListener('pointerdown', ensureSplashSound, {passive:true});
+function finish(){
     if (ended) return;
     ended = true;
     try { localStorage.setItem('visited', '1'); } catch(e){}
@@ -1658,7 +1675,8 @@ const $ = id => document.getElementById(id);
     }
     setTimeout(() => { if (sp.parentNode) sp.parentNode.removeChild(sp); }, 800);
   }
-  sp.addEventListener('click', finish, {passive: true});
+  const _skip = document.querySelector('.sp-skip');
+  if (_skip) _skip.addEventListener('click', function(e){ e.stopPropagation(); finish(); });
   setTimeout(finish, 4100);
 })();
 
