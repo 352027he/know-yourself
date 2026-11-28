@@ -817,6 +817,16 @@ select:focus{outline:none;border-color:rgba(63,200,255,.6)}
   #s-pick .entries{padding:0 40px}
   #s-pick .entry{padding:15px 44px 16px 18px}
 }
+
+/* ===== 浅色主题对比度修正 ===== */
+.foot{color:var(--dim)}
+#s-pick .entry .s{color:var(--dim)}
+[data-theme="light"] #s-pick .entry .go{color:#454b5c;opacity:.72}
+[data-theme="light"] #s-pick .entry{border-color:rgba(22,26,40,.15)}
+[data-theme="light"] #s-pick .entry .ic{color:rgba(26,32,48,.82)}
+[data-theme="light"] .cta-sub{color:#565d70}
+[data-theme="light"] .entry .tag{font-weight:700}
+#s-pick .entry .tag{font-size:9.5px;padding:8px 4px}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0a0c14">
@@ -2655,6 +2665,12 @@ function gadLevel(s){
   return {l:4, t:'重度', cls:'l4'};
 }
 
+const PHQ_DISC = '<b>关于这份结果</b><br>' +
+  '· PHQ-9 与 GAD-7 是筛查工具，<b>不能作为诊断依据</b>。分数偏高不等于患病，分数偏低也不排除问题。<br>' +
+  '· 两个量表问的都是<b>最近两周</b>的情况。感冒、熬夜、贫血、甲状腺功能异常、药物副作用都可能造成类似表现。<br>' +
+  '· 分级参考：PHQ-9 为 0–4 / 5–9 / 10–14 / 15–19 / 20–27；GAD-7 为 0–4 / 5–9 / 10–14 / 15–21。<br>' +
+  '· 如果情绪低落或紧张持续两周以上，并且已经影响到吃饭、睡觉、学习或人际，最靠谱的做法是去<b>精神心理科</b>面诊，把这份分数当作和医生交流的起点。';
+
 function dassLevel(g, v){
   if (g === 'd'){
     if (v <= 9) return {l:0, t:'正常', cls:'l0'};
@@ -2752,6 +2768,7 @@ function finishPsy(){
   if (psyMode === 'dass'){ finishDass(); return; }
   $('phqScore').style.display = '';
   $('dassScore').style.display = 'none';
+  if ($('psyDisc')) $('psyDisc').innerHTML = PHQ_DISC;
   const d = psyAns.slice(0, 9).reduce((a, b) => a + b, 0);
   const a = psyAns.slice(9, 16).reduce((x, y) => x + y, 0);
   const selfHarm = psyAns[8];
