@@ -1595,7 +1595,54 @@ const $ = id => document.getElementById(id);
 
     if (!ended) raf = requestAnimationFrame(loop);
   }
-  raf = requestAnimationFrame(loop);
+
+  // 开屏合成音效：低音铺底 + 上行神圣音阶（点一下跳过也会补一次交互解锁）
+  function splashSound(){
+    let ctx;
+    try{ ctx = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ return; }
+    function play(){
+      try{
+        if (ctx.state !== 'running') ctx.resume();
+        const t = ctx.currentTime;
+        /* 低音铺底 */
+        [0, 1.1, 2.1].forEach(d => {
+          [55, 110, 164.81, 220].forEach((f, i) => {
+            const o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = i < 2 ? 'sine' : 'triangle'; o.frequency.value = f;
+            const t0 = t + d;
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.linearRampToValueAtTime(0.026, t0 + 0.7);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + 3.4);
+            o.connect(g); g.connect(ctx.destination); o.start(t0); o.stop(t0 + 3.6);
+          });
+        });
+        /* 上行神圣音阶 */
+        [[0,220],[.32,293.66],[.62,369.99],[1.05,466.16],[1.6,554.37],[2.5,739.99]].forEach(n=>{
+          const fd=n[1], t0=t+n[0], dur= n[0]>=1.5 ? 1.4 : 0.5;
+          const o=ctx.createOscillator(), g=ctx.createGain();
+          o.type='sine'; o.frequency.value=fd;
+          g.gain.setValueAtTime(0.0001,t0);
+          g.gain.exponentialRampToValueAtTime(0.15,t0+0.12);
+          g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+          const o2=ctx.createOscillator(), g2=ctx.createGain();
+          o2.type='sine'; o2.frequency.value=fd*2;
+          g2.gain.setValueAtTime(0.0001,t0);
+          g2.gain.linearRampToValueAtTime(0.036,t0+0.12);
+          g2.gain.linearRampToValueAtTime(0.0001,t0+dur);
+          o.connect(g); o2.connect(g2); g.connect(ctx.destination); g2.connect(ctx.destination);
+          o.start(t0); o.stop(t0+dur+0.05); o2.start(t0); o2.stop(t0+dur+0.05);
+        });
+      }catch(e){}
+    }
+    if (ctx.state === 'running'){ play(); }
+    else{
+      ctx.resume().then(function(){ if (ctx.state === 'running') play(); }).catch(function(){});
+      const kick = function(){ ctx.resume().then(function(){ if (ctx.state === 'running') play(); }).catch(function(){}); };
+      document.addEventListener('pointerdown', kick, {once:true, passive:true});
+      document.addEventListener('touchstart', kick, {once:true, passive:true});
+    }
+  }
+  splashSound();
 
   function finish(){
     if (ended) return;
