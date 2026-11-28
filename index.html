@@ -837,6 +837,24 @@ select:focus{outline:none;border-color:rgba(63,200,255,.6)}
   z-index:5;opacity:0;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
   animation:subIn 1s ease 2.9s both}
 #splash button.sp-skip:active{background:rgba(226,216,200,.12)}
+
+/* ===== 赞赏弹窗 ===== */
+.tipjar{position:fixed;inset:0;z-index:120;display:none;align-items:center;justify-content:center;
+  background:rgba(4,6,12,.84);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:24px}
+.tipjar.on{display:flex}
+.tipbox{width:100%;max-width:320px;background:#fff;border-radius:20px;padding:13px 13px 15px;
+  text-align:center;box-shadow:0 30px 70px -20px rgba(0,0,0,.75);animation:tipIn .26s ease both}
+.tipbox img{width:100%;border-radius:12px;display:block}
+.tiptxt{font-size:12.5px;color:#4a5060;margin-top:12px;line-height:1.7}
+.tiptxt span{color:#8b90a0;font-size:11px}
+.tipclose{margin-top:12px;width:100%;padding:11px;border-radius:12px;border:0;
+  background:#f0f2f7;color:#3a4050;font-size:14px;font-weight:600;cursor:pointer}
+.tipclose:active{background:#e5e8f0}
+@keyframes tipIn{from{opacity:0;transform:scale(.94) translateY(10px)}to{opacity:1;transform:none}}
+.tipjar-entry{text-align:center;margin-top:20px}
+.tip-btn{background:none;border:0;color:var(--dim);font-size:12.5px;letter-spacing:.05em;
+  cursor:pointer;padding:8px 14px;opacity:.85}
+.tip-btn:active{opacity:1}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0a0c14">
@@ -938,6 +956,10 @@ select:focus{outline:none;border-color:rgba(63,200,255,.6)}
 
   <div class="sec">
     <button class="btn ghost" onclick="go('s-faq')">常见问题 · 这些测试到底准不准？</button>
+  </div>
+
+  <div class="tipjar-entry">
+    <button class="tip-btn" onclick="openTip()">☕ 赞赏支持</button>
   </div>
 
   <div class="foot">所有结果仅保存在你的设备本地 · 不上传、不联网</div>
@@ -1304,6 +1326,14 @@ select:focus{outline:none;border-color:rgba(63,200,255,.6)}
 
   <div class="bgm-credit">背景音乐：Meditation Impromptu 01 — Kevin MacLeod（incompetech.com）· CC BY 4.0</div>
 
+</div>
+
+<div id="tipjar" class="tipjar" onclick="if(event.target===this)closeTip()">
+  <div class="tipbox">
+    <img src="assets/zanshang.jpg" alt="赞赏码" loading="lazy">
+    <div class="tiptxt">如果这个站帮到了你，可以请我喝杯奶茶 ☕<br><span>纯自愿 · 不承诺任何回报 · 谢谢你的喜欢</span></div>
+    <button class="tipclose" onclick="closeTip()">关闭</button>
+  </div>
 </div>
 
 <div class="sheet" id="sheet" onclick="if(event.target===this)closeSheet()">
@@ -1679,6 +1709,9 @@ function finish(){
   if (_skip) _skip.addEventListener('click', function(e){ e.stopPropagation(); finish(); });
   setTimeout(finish, 4100);
 })();
+
+function openTip(){ const t=document.getElementById('tipjar'); if(t) t.classList.add('on'); }
+function closeTip(){ const t=document.getElementById('tipjar'); if(t) t.classList.remove('on'); }
 
 function go(id){
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
