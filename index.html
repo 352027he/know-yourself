@@ -1468,8 +1468,6 @@ const $ = id => document.getElementById(id);
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches){
     sp.remove(); return;
   }
-  // 回访用户直接跳过片头
-  try { if (localStorage.getItem('visited')){ sp.remove(); return; } } catch(e){}
   const cv = document.getElementById('spark');
   const ctx = cv.getContext('2d');
   const DPR = Math.min(window.devicePixelRatio || 1, 2);
